@@ -1746,7 +1746,7 @@
       const {
         damage, spGain, hitstun, knockX, knockY, guardDmg, chip,
         heavy, hitX, hitY, unblockable = false, ignoreInvuln = false,
-        callout = null, status = null
+        callout = null, status = null, hitstop = undefined
       } = opts;
 
       if (defender.state === 'water_calm' && !defender.skillData.triggered) {
@@ -1786,7 +1786,7 @@
         defender.sp = Math.min(100, defender.sp + Math.round(5 * stDef.spMult));
         attacker.sp = Math.min(100, attacker.sp + Math.floor(spGain * 0.45 * stAtt.spMult));
         defender.vx = Math.sign(defender.x - attacker.x || attacker.facing) * (knockX * 0.6);
-        match.hitstop = heavy ? 5 : 3;
+        match.hitstop = Math.max(match.hitstop, hitstop !== undefined ? hitstop : (heavy ? 5 : 3));
         SFX.block();
         spawnSparks(hitX, hitY, '#e2e8f0', 10, 6);
         spawnRing(hitX, hitY, colorDef, 36, 3);
@@ -1838,7 +1838,7 @@
       attacker.comboCount++;
       attacker.comboTimer = 65;
 
-      match.hitstop = heavy ? 7 : 4;
+      match.hitstop = Math.max(match.hitstop, hitstop !== undefined ? hitstop : (heavy ? 7 : 4));
       match.shake = heavy ? 7 : 3;
       SFX.hit(heavy);
       spawnSparks(hitX, hitY, colorAtt, heavy ? 20 : 12, heavy ? 9 : 6.5, stAtt.id);
@@ -2074,24 +2074,28 @@
             const visualScale = f.state === 'light2' ? 1.15
               : (f.state === 'light3' ? 1.32
               : (f.state === 'heavy' ? 1.25 : 1.0));
-            const lifeFrames = Math.round(14 * rangeMult);
-            const count = f.state === 'heavy' ? 7
-              : (f.state === 'light3' ? 6
-              : (f.state === 'light2' ? 5 : 4));
+            const lifeFrames = Math.round(18 * rangeMult);
+            const count = f.state === 'heavy' ? 14
+              : (f.state === 'light3' ? 12
+              : (f.state === 'light2' ? 10 : 8));
+            spawnSparks(f.x + f.facing * 54, f.y - 60, st.glow, count + 8, 8, 'moon');
             for (let m = 0; m < count; m++) {
               const spread = count > 1 ? ((m / (count - 1)) * 2 - 1) : 0;
-              const moonScale = visualScale * (0.82 + Math.random() * 0.36);
-              const arcLead = (1 - Math.abs(spread)) * 20;
+              const waveTier = m % 2;
+              const moonScale = visualScale * (0.72 + Math.random() * 0.52);
+              const arcLead = (1 - Math.abs(spread)) * 28 + (waveTier === 0 ? 16 : -6);
+              const moonLife = lifeFrames + (waveTier === 0 ? 2 : 0);
               projectiles.push({
                 kind: 'mini_moon', owner: f.id, styleId: 'moon',
-                x: f.x + f.facing * (44 + arcLead + (Math.random() - 0.5) * 14),
-                y: Math.min(GROUND_Y - 12, f.y - 62 + spread * 34 + (Math.random() - 0.5) * 10),
-                vx: f.facing * (9.8 + Math.random() * 2.4 + (mv.heavy ? 1.0 : 0)),
-                vy: spread * 1.85 - 0.2 + (Math.random() - 0.5) * 0.85,
-                facing: f.facing, tilt: (Math.random() - 0.5) * 0.9, scale: moonScale,
+                x: f.x + f.facing * (38 + arcLead + (Math.random() - 0.5) * 18),
+                y: Math.min(GROUND_Y - 12, f.y - 64 + spread * 46 + (Math.random() - 0.5) * 14),
+                vx: f.facing * (8.4 + (waveTier === 0 ? 2.2 : 0) + Math.random() * 3.0 + (mv.heavy ? 1.2 : 0)),
+                vy: spread * 2.15 - 0.25 + (Math.random() - 0.5) * 1.1,
+                facing: f.facing, tilt: (Math.random() - 0.5) * 1.4, scale: moonScale,
                 w: Math.round(22 * moonScale), h: Math.round(24 * moonScale),
                 color: st.glow, accent: st.accent, secondary: st.secondary,
-                life: lifeFrames, maxLife: lifeFrames,
+                damage: 2, spGain: 1, hitstun: 8, knockX: 1.1, guardDmg: 3,
+                life: moonLife, maxLife: moonLife,
                 age: 0, hitCooldown: 0, hitsLeft: 1
               });
             }
@@ -3323,7 +3327,7 @@
           }
         } else {
           pr.x += pr.vx; pr.y += (pr.vy || 0);
-          if ((pr.kind === 'moon_crescent' || pr.kind === 'mini_moon') && pr.age % 3 === 0) spawnSparks(pr.x, pr.y, pr.color, pr.kind === 'mini_moon' ? 1 : 2, 3.5, 'moon');
+          if ((pr.kind === 'moon_crescent' && pr.age % 3 === 0) || (pr.kind === 'mini_moon' && pr.age % 4 === 0)) spawnSparks(pr.x, pr.y, pr.color, pr.kind === 'mini_moon' ? 1 : 2, 3.5, 'moon');
         }
 
         const prBox = { x: pr.x - pr.w * 0.5, y: pr.y - pr.h * 0.5, w: pr.w, h: pr.h };
@@ -3336,14 +3340,15 @@
           const statusMap = { water: 'soaked', sun: 'burn', moon: 'bleed', sound: 'shock', serpent: 'poison', love: 'charm', gyutaro: 'poison' };
           const isMiniMoon = pr.kind === 'mini_moon';
           applyHit(caster, target, {
-            damage: dmgMap[pr.kind] || 10,
-            spGain: isMiniMoon ? 2 : 0,
-            hitstun: isMiniMoon ? 10 : 18,
-            knockX: isMiniMoon ? 1.8 : (pr.kind === 'tornado' ? (isFinal ? 11.5 : 1.0) : (pr.kind === 'stone_flail' ? (pr.returning ? -6.5 : 8.5) : (isFinal ? 7.0 : 2.0))),
+            damage: pr.damage !== undefined ? pr.damage : (dmgMap[pr.kind] || 10),
+            spGain: pr.spGain !== undefined ? pr.spGain : (isMiniMoon ? 2 : 0),
+            hitstun: pr.hitstun !== undefined ? pr.hitstun : (isMiniMoon ? 10 : 18),
+            knockX: pr.knockX !== undefined ? pr.knockX : (isMiniMoon ? 1.8 : (pr.kind === 'tornado' ? (isFinal ? 11.5 : 1.0) : (pr.kind === 'stone_flail' ? (pr.returning ? -6.5 : 8.5) : (isFinal ? 7.0 : 2.0)))),
             knockY: isMiniMoon ? 0 : (pr.kind === 'tornado' ? -7.5 : (isFinal ? -5.0 : -1.5)),
-            guardDmg: isMiniMoon ? 5 : (pr.kind === 'stone_flail' ? 34 : 12),
+            guardDmg: pr.guardDmg !== undefined ? pr.guardDmg : (isMiniMoon ? 5 : (pr.kind === 'stone_flail' ? 34 : 12)),
             chip: isMiniMoon ? 1 : 2,
             heavy: !isMiniMoon && (isFinal || pr.kind === 'stone_flail'),
+            hitstop: isMiniMoon ? 1 : undefined,
             hitX: pr.x, hitY: pr.y,
             status: isMiniMoon ? null : (statusMap[pr.styleId] || null),
             callout: isFinal && pr.kind === 'tornado' ? 'PRIMARY GALE SLASH!' : (isFinal && pr.kind === 'giant_serpent' ? 'SLITHERING SERPENT!' : null)
