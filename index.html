@@ -601,7 +601,7 @@
         name: 'Sun Breathing',
         short: 'HINOKAMI',
         kanji: 'ヒノカミ神楽',
-        passiveShort: 'Back-to-Front Blink Combo · Sun Mark · +25% SP',
+        passiveShort: 'Back-to-Front Blink Combo · Always-On Sun Mark (+20%) · +25% SP',
         accent: '#e11d48',
         glow: '#f59e0b',
         secondary: '#fffbeb',
@@ -633,15 +633,15 @@
             banner: 'HINOKAMI KAGURA',
             subBanner: 'FAKE RAINBOW → FIRE WHEEL',
             callout: 'FAKE RAINBOW!',
-            desc: 'Leaves an exploding flame mirage decoy, teleports behind & above the foe for a Fire Wheel cleave + Sun Mark.'
+            desc: 'Leaves an exploding flame mirage decoy, teleports behind & above the foe for an unblockable Fire Wheel cleave.'
           },
           s3: {
             short: 'Thirteenth Form',
-            tag: 'Sun Mark + Linked Dance',
+            tag: '8-Hit Linked Solar Dance',
             banner: 'HINOKAMI KAGURA',
             subBanner: 'THIRTEENTH FORM',
             callout: 'THIRTEENTH FORM!',
-            desc: 'Ignites Demon Slayer Mark (+20% dmg) and links 8 continuous solar-ring strikes into a blinding Sunburst.'
+            desc: 'Channels the always-active Demon Slayer Mark (+20% dmg) through 8 continuous solar-ring strikes into a blinding Sunburst.'
           }
         }
       },
@@ -1218,6 +1218,7 @@
     };
 
     function getStyle(f) { return BREATHING_STYLES[f.styleId] || BREATHING_STYLES.water; }
+    function hasSunMark(f) { return f.styleId === 'sun' || f.sunMarkTimer > 0; }
 
     function createFighter(id, x, facing, styleId) {
       const st = BREATHING_STYLES[styleId] || BREATHING_STYLES.water;
@@ -1242,7 +1243,7 @@
         bleedTimer: 0, bleedTick: 0,  // Moon: Bleeding DoT
         poisonTimer: 0, poisonTick: 0, poisonStacks: 0, // Insect: Stacking Wisteria Poison
         shockTimer: 0,    // Thunder/Sound: Shocked
-        sunMarkTimer: 0,  // Sun: Demon Slayer Mark (+20% dmg)
+        sunMarkTimer: st.id === 'sun' ? 240 : 0,  // Sun: Demon Slayer Mark (+20% dmg, always active)
         charmTimer: 0,    // Love: Charmed (-25% attack dmg)
         skillData: {},
         spinAngle: 0,
@@ -1587,11 +1588,11 @@
           f.skillData = { caught: false, detonated: false };
           setSuperFreeze(f, 's3', 28, true); break;
         case 'sun':
-          f.state = 'sun_thirteenth_dash'; f.stateDuration = 26; f.invuln = 28; f.sunMarkTimer = 360;
+          f.state = 'sun_thirteenth_dash'; f.stateDuration = 26; f.invuln = 28; f.sunMarkTimer = Math.max(f.sunMarkTimer, 360);
           f.skillData = { connected: false };
           setSuperFreeze(f, 's3', 28, true);
           spawnWheel(f.x, f.y - 56, 'sun', 88);
-          spawnText(f.x, f.y - 128, 'DEMON SLAYER MARK!', '#f59e0b', 1.15); break;
+          spawnText(f.x, f.y - 128, 'SOLAR MARK SURGE!', '#f59e0b', 1.15); break;
         case 'wind':
           f.state = 'wind_tornado'; f.stateDuration = 46; f.invuln = 24; f.vx = 0;
           setSuperFreeze(f, 's3', 28, true); break;
@@ -1804,7 +1805,7 @@
       }
 
       const isCounter = MOVES[defender.state] && defender.stateFrame < MOVES[defender.state].startup;
-      const markBoost = attacker.sunMarkTimer > 0 ? 1.20 : 1.0;
+      const markBoost = hasSunMark(attacker) ? 1.20 : 1.0;
       const charmNerf = attacker.charmTimer > 0 ? 0.75 : 1.0;
       const stoneHeavyBoost = (stAtt.id === 'stone' && heavy) ? 1.08 : 1.0;
       const baseScaled = damage * stAtt.dmgMult * markBoost * charmNerf * stoneHeavyBoost;
@@ -1945,12 +1946,13 @@
       tickDoT('burnTimer', 'burnTick', 28, 1.5, '#fb923c', 'spark');
       tickDoT('bleedTimer', 'bleedTick', 26, 1.4, '#f472b6', 'crescent');
       if (f.poisonTimer > 0) {
-        tickDoT('poisonTimer', 'poisonTick', 30, 0.9 + f.poisonStacks * 0.55, '#c084fc', 'butterfly');
+        tickDoT('poisonTimer', 'poisonTick', 30, 0.45 + f.poisonStacks * 0.25, '#c084fc', 'butterfly');
         if (f.poisonTimer === 0) f.poisonStacks = 0;
       }
+      if (st.id === 'sun' && f.sunMarkTimer <= 1) f.sunMarkTimer = 241;
       if (f.sunMarkTimer > 0) {
         f.sunMarkTimer--;
-        if (f.sunMarkTimer % 4 === 0) particles.push({ x: f.x + (Math.random() - 0.5) * 36, y: f.y - 16 - Math.random() * 76, vx: (Math.random() - 0.5) * 1.1, vy: -2.4, rot: 0, life: 14, maxLife: 14, size: 2.6, color: Math.random() < 0.5 ? '#f59e0b' : '#fb7185', kind: 'spark', gravity: -0.05 });
+        if (f.state !== 'ko' && f.sunMarkTimer % 4 === 0) particles.push({ x: f.x + (Math.random() - 0.5) * 36, y: f.y - 16 - Math.random() * 76, vx: (Math.random() - 0.5) * 1.1, vy: -2.4, rot: 0, life: 14, maxLife: 14, size: 2.6, color: Math.random() < 0.5 ? '#f59e0b' : '#fb7185', kind: 'spark', gravity: -0.05 });
       }
       if (f.charmTimer > 0) {
         f.charmTimer--;
@@ -1960,7 +1962,7 @@
       if (f.hpTrail > f.hp) f.hpTrail = Math.max(f.hp, f.hpTrail - 0.65);
       else f.hpTrail = f.hp;
 
-      if (f.state !== 'block' && f.guard < 100 && opp.sunMarkTimer <= 0 && f.bleedTimer <= 0) {
+      if (f.state !== 'block' && f.guard < 100 && !hasSunMark(opp) && f.bleedTimer <= 0) {
         f.guard = Math.min(100, f.guard + 0.25);
       }
       if (gameMode === 'train' && (f.state === 'idle' || f.state === 'walk')) {
@@ -2073,17 +2075,21 @@
               : (f.state === 'light3' ? 1.32
               : (f.state === 'heavy' ? 1.25 : 1.0));
             const lifeFrames = Math.round(14 * rangeMult);
-            const count = (f.state === 'heavy' || f.state === 'light3') ? 3 : 2;
+            const count = f.state === 'heavy' ? 7
+              : (f.state === 'light3' ? 6
+              : (f.state === 'light2' ? 5 : 4));
             for (let m = 0; m < count; m++) {
-              const spread = count === 2 ? (m === 0 ? -1 : 1) : (m - 1);
+              const spread = count > 1 ? ((m / (count - 1)) * 2 - 1) : 0;
+              const moonScale = visualScale * (0.82 + Math.random() * 0.36);
+              const arcLead = (1 - Math.abs(spread)) * 20;
               projectiles.push({
                 kind: 'mini_moon', owner: f.id, styleId: 'moon',
-                x: f.x + f.facing * (48 + m * 10),
-                y: f.y - 60 + spread * 18 + (Math.random() - 0.5) * 10,
-                vx: f.facing * (9.8 + Math.random() * 2.2 + (mv.heavy ? 1.0 : 0)),
-                vy: spread * 1.25 + (Math.random() - 0.5) * 0.8,
-                facing: f.facing, tilt: (Math.random() - 0.5) * 0.7, scale: visualScale,
-                w: Math.round(22 * visualScale), h: Math.round(24 * visualScale),
+                x: f.x + f.facing * (44 + arcLead + (Math.random() - 0.5) * 14),
+                y: Math.min(GROUND_Y - 12, f.y - 62 + spread * 34 + (Math.random() - 0.5) * 10),
+                vx: f.facing * (9.8 + Math.random() * 2.4 + (mv.heavy ? 1.0 : 0)),
+                vy: spread * 1.85 - 0.2 + (Math.random() - 0.5) * 0.85,
+                facing: f.facing, tilt: (Math.random() - 0.5) * 0.9, scale: moonScale,
+                w: Math.round(22 * moonScale), h: Math.round(24 * moonScale),
                 color: st.glow, accent: st.accent, secondary: st.secondary,
                 life: lifeFrames, maxLife: lifeFrames,
                 age: 0, hitCooldown: 0, hitsLeft: 1
@@ -2480,7 +2486,7 @@
             spawnWheel(opp.x, opp.y - 54, 'sun', 76);
             applyHit(f, opp, {
               damage: 19, spGain: 0, hitstun: 28, knockX: 4.5, knockY: -9.0, guardDmg: 42, chip: 6,
-              heavy: true, hitX: opp.x, hitY: opp.y - 58, unblockable: true, status: 'burn', callout: 'FIRE WHEEL + MARK!'
+              heavy: true, hitX: opp.x, hitY: opp.y - 58, unblockable: true, status: 'burn', callout: 'FIRE WHEEL!'
             });
           }
         }
@@ -2791,7 +2797,7 @@
           f.x = Math.max(LEFT_WALL + 24, Math.min(RIGHT_WALL - 24, opp.x - f.facing * 52));
           faceOpponent(f, opp); snapScarf(f);
           const stacks = Math.max(1, opp.poisonStacks);
-          const burstDmg = 10 + stacks * 4; // Poison Detonation!
+          const burstDmg = 10 + stacks * 2.5; // Poison Detonation!
           opp.poisonStacks = 0; opp.poisonTimer = 0;
           SFX.elemental('insect', true); SFX.boom();
           spawnCrossSlash(opp.x, opp.y - 56, st.glow, 2.0, st.secondary);
@@ -3751,10 +3757,10 @@
         ctx.stroke();
       }
 
-      if (!isGhost && (f.sp >= 100 || f.sunMarkTimer > 0)) {
+      if (!isGhost && (f.sp >= 100 || hasSunMark(f))) {
         const pulse = 0.28 + 0.16 * Math.sin(performance.now() * 0.015);
-        ctx.strokeStyle = f.sunMarkTimer > 0 ? '#f59e0b' : glowCol;
-        ctx.globalAlpha = pulse * stealthAlpha; ctx.lineWidth = f.sunMarkTimer > 0 ? 17 : 13; ctx.lineCap = 'round';
+        ctx.strokeStyle = hasSunMark(f) ? '#f59e0b' : glowCol;
+        ctx.globalAlpha = pulse * stealthAlpha; ctx.lineWidth = hasSunMark(f) ? 17 : 13; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(sk.hipX, sk.hipY); ctx.lineTo(sk.shX, sk.shY); ctx.stroke();
         ctx.globalAlpha = stealthAlpha;
       }
@@ -3875,7 +3881,7 @@
           ctx.lineTo(sk.guardX - Math.cos(perp) * 6.5, sk.guardY - Math.sin(perp) * 6.5);
           ctx.stroke();
         } else {
-          ctx.strokeStyle = f.sunMarkTimer > 0 ? '#ef4444' : st.bladeEdge;
+          ctx.strokeStyle = hasSunMark(f) ? '#ef4444' : st.bladeEdge;
           ctx.lineWidth = st.id === 'insect' ? 3.2 : (st.id === 'sound' || st.id === 'stone' ? 6.2 : 5.0);
           ctx.beginPath(); ctx.moveTo(sk.guardX, sk.guardY); ctx.lineTo(sk.tipX, sk.tipY); ctx.stroke();
 
@@ -4326,7 +4332,7 @@
         if (f.mistTimer > 0) badges.push({ txt: 'MISTED', col: '#67e8f9' });
         if (f.shockTimer > 0) badges.push({ txt: 'SHOCKED', col: '#fde047' });
         if (f.charmTimer > 0) badges.push({ txt: 'CHARMED -25%', col: '#f472b6' });
-        if (f.sunMarkTimer > 0) badges.push({ txt: 'SUN MARK +20%', col: '#f59e0b' });
+        if (hasSunMark(f)) badges.push({ txt: 'SUN MARK +20%', col: '#f59e0b' });
         if (badges.length > 0) {
           ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace';
           let bx = isLeft ? x + 2 : x + barW - 2;
@@ -4535,14 +4541,14 @@
 
     document.getElementById('p1-style').addEventListener('change', (e) => {
       p1StyleId = e.target.value; e.currentTarget.blur();
-      p1.styleId = p1StyleId; p1.name = BREATHING_STYLES[p1StyleId].short; snapScarf(p1);
+      p1.styleId = p1StyleId; p1.name = BREATHING_STYLES[p1StyleId].short; p1.sunMarkTimer = p1StyleId === 'sun' ? 240 : 0; snapScarf(p1);
       refreshStyleUI(); refreshKeybindUI();
       if (gameMode !== 'train') startNewMatch();
     });
 
     document.getElementById('p2-style').addEventListener('change', (e) => {
       p2StyleId = e.target.value; e.currentTarget.blur();
-      p2.styleId = p2StyleId; p2.name = BREATHING_STYLES[p2StyleId].short; snapScarf(p2);
+      p2.styleId = p2StyleId; p2.name = BREATHING_STYLES[p2StyleId].short; p2.sunMarkTimer = p2StyleId === 'sun' ? 240 : 0; snapScarf(p2);
       refreshStyleUI();
       if (gameMode !== 'train') startNewMatch();
     });
