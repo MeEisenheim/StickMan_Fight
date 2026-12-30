@@ -226,15 +226,15 @@
           <div class="flex flex-wrap items-center gap-1.5" aria-label="Breathing Forms">
             <button id="btn-s1" data-act="s1" class="skill-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold flex items-center gap-1.5">
               <span id="lbl-s1">Dark Moon</span>
-              <span class="font-mono opacity-80">35</span>
+              <span id="cost-s1" class="font-mono opacity-80">35</span>
             </button>
             <button id="btn-s2" data-act="s2" class="skill-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold flex items-center gap-1.5">
               <span id="lbl-s2">Calamitous Eddy</span>
-              <span class="font-mono opacity-80">50</span>
+              <span id="cost-s2" class="font-mono opacity-80">50</span>
             </button>
             <button id="btn-s3" data-act="s3" class="skill-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold flex items-center gap-1.5">
               <span id="lbl-s3">★ Moonbow</span>
-              <span class="font-mono opacity-80">100</span>
+              <span id="cost-s3" class="font-mono opacity-80">100</span>
             </button>
           </div>
         </div>
@@ -522,28 +522,24 @@
         spMult: 1.0,
         forms: {
           s1: {
+            cost: 10,
+            costLabel: '10+ SP',
             short: 'Thunderclap & Flash',
-            tag: 'Instant Dash · Shocked',
+            tag: 'Hold to Charge (10 SP/s) · Shocked',
             banner: 'THUNDER BREATHING · FIRST FORM',
             subBanner: 'THUNDERCLAP AND FLASH',
             callout: 'THUNDERCLAP & FLASH!',
-            desc: 'Low crouch into an instantaneous invulnerable lightning dash-through that jolts foes with Shocked.'
+            desc: 'Costs 10 SP base. Hold to channel lightning (draining 10 SP/s) to scale dash damage & reach before an invulnerable lightning flash!'
           },
-          s2: {
-            short: 'Distant Thunder',
-            tag: '3 Sky Lightning Strikes',
-            banner: 'THUNDER BREATHING · FOURTH FORM',
-            subBanner: 'DISTANT THUNDER (ENRAI)',
-            callout: 'DISTANT THUNDER!',
-            desc: 'Calls down 3 sequential sky-to-earth lightning bolts locked onto the opponent, juggling with Shocked.'
-          },
+          s2: null,
           s3: {
+            cost: 100,
             short: 'Flaming Thunder God',
-            tag: '6-Bounce Arena Blitz',
+            tag: 'Piercing Carry Blitz · Thunder Dragon',
             banner: 'THUNDER BREATHING · SEVENTH FORM',
             subBanner: 'FLAMING THUNDER GOD',
             callout: 'FLAMING THUNDER GOD!',
-            desc: 'Ricochets across the entire arena in 6 blinding Thunder Dragon lightning webs ending in a thunderbolt.'
+            desc: 'Ultimate! Pierces through the foe and drags them across 6 blinding Thunder Dragon lightning ricochets before slamming them down with a thunderbolt.'
           }
         }
       },
@@ -1169,6 +1165,7 @@
           light: touchJustPressed.has('light') || anyPressed(is1P ? ['KeyJ', 'KeyF', 'KeyZ'] : ['KeyF']),
           heavy: touchJustPressed.has('heavy') || anyPressed(is1P ? ['KeyK', 'KeyG', 'KeyX'] : ['KeyG']),
           s1: touchJustPressed.has('s1') || anyPressed(is1P ? ['KeyU', 'KeyR', 'KeyC'] : ['KeyR']),
+          s1Held: Boolean(touchState.s1) || anyDown(is1P ? ['KeyU', 'KeyR', 'KeyC'] : ['KeyR']),
           s2: touchJustPressed.has('s2') || anyPressed(is1P ? ['KeyI', 'KeyT', 'KeyV'] : ['KeyT']),
           s3: touchJustPressed.has('s3') || anyPressed(is1P ? ['KeyO', 'KeyY', 'KeyB'] : ['KeyY'])
         };
@@ -1178,7 +1175,8 @@
         jump: anyPressed(['ArrowUp']), block: anyDown(['ArrowDown']),
         dash: anyPressed(['ShiftRight', 'Slash', 'Numpad0']),
         light: anyPressed(['KeyJ', 'Numpad1']), heavy: anyPressed(['KeyK', 'Numpad2']),
-        s1: anyPressed(['KeyU', 'Numpad4']), s2: anyPressed(['KeyI', 'Numpad5']), s3: anyPressed(['KeyO', 'Numpad6'])
+        s1: anyPressed(['KeyU', 'Numpad4']), s1Held: anyDown(['KeyU', 'Numpad4']),
+        s2: anyPressed(['KeyI', 'Numpad5']), s3: anyPressed(['KeyO', 'Numpad6'])
       };
     }
 
@@ -1231,6 +1229,11 @@
     };
 
     function getStyle(f) { return BREATHING_STYLES[f.styleId] || BREATHING_STYLES.water; }
+    function getFormCost(st, key) {
+      const fm = st.forms[key];
+      if (!fm) return Infinity;
+      return fm.cost !== undefined ? fm.cost : (key === 's1' ? 35 : (key === 's2' ? 50 : 100));
+    }
     function hasSunMark(f) { return f.styleId === 'sun' || f.sunMarkTimer > 0; }
     function getMoveData(f, moveName = f.state) {
       const base = MOVES[moveName];
@@ -1484,11 +1487,12 @@
       spawnRing(f.x, f.y - 56, st.glow, isUlt ? 130 : 72, isUlt ? 6 : 4);
     }
 
-    // ---- SKILL 1 (35 SP) — 10 Unique Skills! ----
+    // ---- SKILL 1 — 13 Unique Skills! ----
     function triggerForm1(f, opp) {
-      if (f.sp < 35) return false;
       const st = getStyle(f);
-      f.sp = Math.max(0, f.sp - 35);
+      const cost = getFormCost(st, 's1');
+      if (!st.forms.s1 || f.sp < cost) return false;
+      f.sp = Math.max(0, f.sp - cost);
       faceOpponent(f, opp);
       f.stateFrame = 0; f.hasHit = false; f.hitCounter = 0; f.bladeTrail.length = 0; f.skillData = {};
 
@@ -1500,9 +1504,15 @@
           f.state = 'water_wheel'; f.stateDuration = 28; f.invuln = 8; f.vx = f.facing * 9.8; f.vy = -8.2;
           setSuperFreeze(f, 's1', 9, false); break;
         case 'thunder':
-          f.state = 'thunder_flash'; f.stateDuration = 28; f.invuln = 16;
-          f.skillData = { targetX: Math.max(LEFT_WALL + 20, Math.min(RIGHT_WALL - 20, f.x + f.facing * 285)), crossed: false };
-          setSuperFreeze(f, 's1', 11, false); break;
+          f.state = 'thunder_flash_charge'; f.stateDuration = 600; f.invuln = 0; f.vx = 0;
+          f.skillData = {
+            chargeFrames: 0,
+            spSpent: cost,
+            aiHoldFrames: Math.floor((14 + Math.random() * 84) * Math.min(1, f.sp / 35))
+          };
+          SFX.elemental('thunder', false);
+          spawnRing(f.x, GROUND_Y - 6, st.glow, 52, 3);
+          spawnSparks(f.x, f.y - 36, st.glow, 10, 6, 'thunder'); break;
         case 'flame':
           f.state = 'flame_rising'; f.stateDuration = 30; f.invuln = 12; f.vx = f.facing * 4.6; f.vy = -15.4;
           setSuperFreeze(f, 's1', 9, false); break;
@@ -1537,11 +1547,12 @@
       return true;
     }
 
-    // ---- SKILL 2 (50 SP) — 10 Unique Skills! ----
+    // ---- SKILL 2 — 12 Unique Skills (Distant Thunder removed) ----
     function triggerForm2(f, opp) {
-      if (f.sp < 50) return false;
       const st = getStyle(f);
-      f.sp = Math.max(0, f.sp - 50);
+      const cost = getFormCost(st, 's2');
+      if (!st.forms.s2 || f.sp < cost) return false;
+      f.sp = Math.max(0, f.sp - cost);
       faceOpponent(f, opp);
       f.stateFrame = 0; f.hasHit = false; f.hitCounter = 0; f.bladeTrail.length = 0; f.skillData = {};
 
@@ -1551,9 +1562,6 @@
           setSuperFreeze(f, 's2', 13, false); break;
         case 'water':
           f.state = 'water_basin'; f.stateDuration = 40; f.invuln = 16; f.skillData = { targetX: opp.x, slammed: false };
-          setSuperFreeze(f, 's2', 13, false); break;
-        case 'thunder':
-          f.state = 'thunder_distant'; f.stateDuration = 34; f.vx = 0;
           setSuperFreeze(f, 's2', 13, false); break;
         case 'flame':
           f.state = 'flame_undulation'; f.stateDuration = 36; f.invuln = 10; f.vx = 0;
@@ -1592,10 +1600,11 @@
       return true;
     }
 
-    // ---- SKILL 3 (100 SP ULTIMATE) — 10 Unique Ultimates! ----
+    // ---- SKILL 3 (100 SP ULTIMATE) — 13 Unique Ultimates! ----
     function triggerForm3(f, opp) {
-      if (f.sp < 100) return false;
       const st = getStyle(f);
+      const cost = getFormCost(st, 's3');
+      if (!st.forms.s3 || f.sp < cost) return false;
       f.sp = 0;
       faceOpponent(f, opp);
       f.stateFrame = 0; f.hasHit = false; f.hitCounter = 0; f.bladeTrail.length = 0; f.skillData = {};
@@ -1612,16 +1621,25 @@
           spawnWheel(f.x, f.y - 54, 'water', 82); break;
         case 'thunder': {
           f.state = 'thunder_god'; f.stateDuration = 64; f.invuln = 66; f.vx = 0; f.vy = 0;
+          const dir = opp.x >= f.x ? 1 : -1;
+          const clampX = (v) => Math.max(LEFT_WALL + 36, Math.min(RIGHT_WALL - 36, v));
           const ox = Math.max(LEFT_WALL + 90, Math.min(RIGHT_WALL - 90, opp.x));
+          const pierceY = Math.min(GROUND_Y - 40, Math.max(170, opp.y - 58));
+          const slamX = clampX(ox + dir * 40);
           f.skillData = {
             pts: [
-              { x: f.x, y: f.y - 50 },
-              { x: Math.max(LEFT_WALL + 30, ox - 170), y: 155 },
-              { x: Math.min(RIGHT_WALL - 30, ox + 170), y: 310 },
-              { x: Math.max(LEFT_WALL + 30, ox - 150), y: 380 },
-              { x: Math.min(RIGHT_WALL - 30, ox + 160), y: 140 },
-              { x: ox, y: 120 }, { x: ox, y: GROUND_Y - 12 }
-            ], seg: 0
+              { x: f.x, y: f.y - 52 },
+              { x: clampX(opp.x + dir * 105), y: pierceY },
+              { x: clampX(ox - dir * 195), y: 165 },
+              { x: clampX(ox + dir * 210), y: 245 },
+              { x: clampX(ox - dir * 165), y: 330 },
+              { x: slamX, y: 118 },
+              { x: slamX, y: GROUND_Y - 12 }
+            ],
+            caught: false,
+            prevX: f.x,
+            prevY: f.y - 52,
+            dragAng: dir === 1 ? 0 : Math.PI
           };
           setSuperFreeze(f, 's3', 28, true);
           spawnBolt(f.x, 0, f.x, f.y - 40, st.glow, '#ffffff', 9, 24); break;
@@ -1688,7 +1706,7 @@
     function computeAIInput(f, opp) {
       const inp = {
         left: false, right: false, jump: false, block: false,
-        dash: false, light: false, heavy: false, s1: false, s2: false, s3: false
+        dash: false, light: false, heavy: false, s1: false, s1Held: false, s2: false, s3: false
       };
 
       const cfg = {
@@ -1702,6 +1720,14 @@
       const dir = dx >= 0 ? 1 : -1;
       const st = getStyle(f);
 
+      if (f.state === 'thunder_flash_charge') {
+        const oppThreatClose = dist < 115 && (Boolean(MOVES[opp.state]) || opp.state.includes('_'));
+        if (f.sp > 1 && f.skillData.chargeFrames < (f.skillData.aiHoldFrames || 0) && !oppThreatClose) {
+          inp.s1Held = true;
+        }
+        return inp;
+      }
+
       const dangerHazard = hazards.find(hz => hz.owner !== f.id && Math.abs(hz.x - f.x) < 68);
       if (dangerHazard && Math.random() < cfg.react) {
         if (f.x < dangerHazard.x) inp.left = true; else inp.right = true;
@@ -1712,7 +1738,7 @@
       const threatProj = projectiles.find(pr => pr.owner !== f.id && Math.abs(pr.x - f.x) < 175 && Math.sign(pr.vx || (f.x - pr.x)) === Math.sign(f.x - pr.x));
       if (threatProj && Math.random() < cfg.react) {
         if (st.id === 'water' && f.sp >= 100 && Math.random() < 0.45) { inp.s3 = true; return inp; }
-        if ((st.id === 'flame' || st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro') && f.sp >= 50 && Math.random() < 0.42) { inp.s2 = true; return inp; }
+        if ((st.id === 'flame' || st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro') && st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < 0.42) { inp.s2 = true; return inp; }
         if (Math.abs(threatProj.x - f.x) < 120 && f.y >= GROUND_Y - 1 && Math.random() < 0.55) inp.jump = true;
         else inp.block = true;
         return inp;
@@ -1720,7 +1746,7 @@
 
       const oppAttacking = Boolean(MOVES[opp.state]) || opp.state.includes('_');
       if (oppAttacking && dist < 140 && f.ai.blockTimer <= 0) {
-        if (st.id === 'flame' && f.sp >= 35 && opp.y < GROUND_Y - 35 && dist < 115 && Math.random() < cfg.react) { inp.s1 = true; return inp; }
+        if (st.id === 'flame' && f.sp >= getFormCost(st, 's1') && opp.y < GROUND_Y - 35 && dist < 115 && Math.random() < cfg.react) { inp.s1 = true; return inp; }
         if (Math.random() < cfg.parry && opp.stateFrame >= 2 && opp.stateFrame <= 7) f.ai.blockTimer = 7;
         else if (Math.random() < cfg.react * 0.55) f.ai.blockTimer = 14 + Math.floor(Math.random() * 10);
       }
@@ -1730,19 +1756,22 @@
       if (canChainLight && f.stateFrame >= (st.id === 'sun' ? 3 : 5) && (dist < 105 || ((st.id === 'moon' || st.id === 'sun') && dist < 260)) && Math.random() < cfg.aggr) { inp.light = true; return inp; }
 
       if (canAct(f) && f.y >= GROUND_Y - 1) {
-        if (f.sp >= 100 && opp.state !== 'knockdown' && Math.random() < cfg.superRate * 2.2) {
+        if (st.forms.s3 && f.sp >= getFormCost(st, 's3') && opp.state !== 'knockdown' && Math.random() < cfg.superRate * 2.2) {
           if (st.id === 'water' && dist < 210) { inp.s3 = true; return inp; }
           if (st.id === 'sun' && dist < 270) { inp.s3 = true; return inp; }
           if (st.id !== 'water' && st.id !== 'sun') { inp.s3 = true; return inp; }
         }
-        if (f.sp >= 50 && Math.random() < cfg.superRate * 1.55) {
+        if (st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < cfg.superRate * 1.55) {
           if ((st.id === 'moon' || st.id === 'flame') && dist < 220) { inp.s2 = true; return inp; }
           if (st.id === 'insect' && dist < 270) { inp.s2 = true; return inp; }
           if (st.id !== 'moon' && st.id !== 'flame' && st.id !== 'insect' && dist > 80) { inp.s2 = true; return inp; }
         }
-        if (f.sp >= 35 && Math.random() < cfg.superRate * 1.55) {
+        const s1Cost = getFormCost(st, 's1');
+        const s1Rate = st.id === 'thunder' && f.sp < 25 ? cfg.superRate * 0.7 : cfg.superRate * 1.55;
+        if (st.forms.s1 && f.sp >= s1Cost && Math.random() < s1Rate) {
           if ((st.id === 'flame' || st.id === 'sound' || st.id === 'mist') && dist < 155) { inp.s1 = true; return inp; }
-          if (st.id !== 'flame' && st.id !== 'sound' && st.id !== 'mist' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
+          if (st.id === 'thunder' && dist > 70 && dist < 380) { inp.s1 = true; inp.s1Held = true; return inp; }
+          if (st.id !== 'flame' && st.id !== 'sound' && st.id !== 'mist' && st.id !== 'thunder' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
         }
       }
 
@@ -2020,9 +2049,9 @@
       if (match.phase === 'fight') {
         const canSuper = canAct(f) || (MOVES[f.state] && f.hasHit);
         if (canSuper && f.y >= GROUND_Y - 1) {
-          if (inp.s3 && f.sp >= 100) { triggerForm3(f, opp); return; }
-          if (inp.s2 && f.sp >= 50) { triggerForm2(f, opp); return; }
-          if (inp.s1 && f.sp >= 35) { triggerForm1(f, opp); return; }
+          if (inp.s3 && st.forms.s3 && f.sp >= getFormCost(st, 's3')) { triggerForm3(f, opp); return; }
+          if (inp.s2 && st.forms.s2 && f.sp >= getFormCost(st, 's2')) { triggerForm2(f, opp); return; }
+          if (inp.s1 && st.forms.s1 && f.sp >= getFormCost(st, 's1')) { triggerForm1(f, opp); return; }
         }
 
         if (canAct(f)) {
@@ -2347,63 +2376,154 @@
         updateScarf(f); return;
 
       // ===================== THUNDER BREATHING =====================
+      } else if (f.state === 'thunder_flash_charge') {
+        if (match.phase !== 'fight') { f.state = 'idle'; }
+        else if (inp.s1Held && f.sp > 0) {
+          f.vx *= 0.7;
+          faceOpponent(f, opp);
+          const drain = Math.min(f.sp, 10 * FIXED_DT);
+          f.sp = Math.max(0, f.sp - drain);
+          f.skillData.chargeFrames++;
+          f.skillData.spSpent += drain;
+          const chargeSec = f.skillData.chargeFrames * FIXED_DT;
+          const cadence = Math.max(3, 9 - Math.floor(chargeSec * 2));
+          if (f.skillData.chargeFrames % cadence === 0) {
+            const ox1 = (Math.random() - 0.5) * 48;
+            const oy1 = -12 - Math.random() * 76;
+            const ox2 = (Math.random() - 0.5) * 56;
+            const oy2 = -12 - Math.random() * 82;
+            spawnBolt(f.x + ox1, f.y + oy1, f.x + ox2, f.y + oy2, Math.random() < 0.7 ? st.glow : st.secondary, '#ffffff', 3 + Math.min(3, chargeSec * 0.7), 10);
+            spawnSparks(f.x + (Math.random() - 0.5) * 32, f.y - 38, Math.random() < 0.65 ? st.glow : st.secondary, 4, 6 + chargeSec * 1.1, 'thunder');
+          }
+          if (f.skillData.chargeFrames % 18 === 0) {
+            SFX.elemental('thunder', false);
+            spawnRing(f.x, GROUND_Y - 8, st.glow, 48 + Math.min(54, chargeSec * 14), 3);
+          }
+        } else {
+          const chargeSec = f.skillData.chargeFrames * FIXED_DT;
+          const chargeScale = Math.min(1, chargeSec / 4.0);
+          const dashDist = 260 + Math.round(chargeScale * 220);
+          const dashFrame = chargeSec > 0.15 ? 2 : 5;
+          const dmg = Math.round(10 + chargeSec * 7);
+          faceOpponent(f, opp);
+          f.state = 'thunder_flash';
+          f.stateFrame = 0;
+          f.stateDuration = dashFrame + 16;
+          f.invuln = dashFrame + 11;
+          f.hasHit = false;
+          f.skillData = {
+            targetX: Math.max(LEFT_WALL + 20, Math.min(RIGHT_WALL - 20, f.x + f.facing * dashDist)),
+            crossed: false,
+            dashFrame,
+            impactFrame: dashFrame + 5,
+            chargeSec,
+            chargeScale,
+            damage: dmg
+          };
+          if (chargeSec >= 0.4) {
+            setSuperFreeze(f, 's1', Math.min(12, Math.round(5 + chargeSec * 2)), false);
+          }
+        }
+
       } else if (f.state === 'thunder_flash') {
-        if (f.stateFrame === 8) {
+        const dashFrame = f.skillData.dashFrame || 5;
+        const impactFrame = f.skillData.impactFrame || (dashFrame + 5);
+        const chargeSec = f.skillData.chargeSec || 0;
+        const chargeScale = f.skillData.chargeScale || 0;
+        if (f.stateFrame === dashFrame) {
           SFX.elemental('thunder', true); SFX.swing(true);
           const startX = f.x; const endX = f.skillData.targetX;
-          for (let i = 0; i < 5; i++) {
-            const t = i / 5;
+          const ghostCount = 5 + Math.round(chargeScale * 4);
+          for (let i = 0; i < ghostCount; i++) {
+            const t = i / ghostCount;
             afterimages.push({ x: startX + (endX - startX) * t, y: f.y, facing: f.facing, styleId: 'thunder', pose: { ...f.pose, lean: 0.5, swordAng: 0.1 }, color: st.glow, life: 18 - i * 2, maxLife: 18 });
           }
-          spawnBolt(startX, f.y - 52, endX, f.y - 52, st.glow, '#ffffff', 10, 20);
-          spawnBolt(startX, f.y - 38, endX, f.y - 68, st.secondary, '#ffffff', 4.5, 16);
+          spawnBolt(startX, f.y - 52, endX, f.y - 52, st.glow, '#ffffff', 9 + chargeScale * 11, 20);
+          spawnBolt(startX, f.y - 38, endX, f.y - 68, st.secondary, '#ffffff', 4.5 + chargeScale * 3.5, 16);
+          if (chargeScale >= 0.25) {
+            spawnBolt(startX, f.y - 72, endX, f.y - 32, st.glow, '#ffffff', 3.5 + chargeScale * 3, 18);
+          }
           const minX = Math.min(startX, endX) - 26; const maxX = Math.max(startX, endX) + 26;
-          if (opp.x >= minX && opp.x <= maxX && Math.abs(opp.y - f.y) < 96) f.skillData.crossed = true;
+          if (opp.x >= minX && opp.x <= maxX && Math.abs(opp.y - f.y) < 100) f.skillData.crossed = true;
           f.x = endX; f.vx = 0; snapScarf(f);
         }
-        if (f.stateFrame === 14 && f.skillData.crossed && !f.hasHit) {
-          f.hasHit = true; faceOpponent(f, opp); spawnCrossSlash(opp.x, opp.y - 58, st.glow, 1.35, '#ffffff');
+        if (f.stateFrame === impactFrame && f.skillData.crossed && !f.hasHit) {
+          f.hasHit = true; faceOpponent(f, opp);
+          spawnCrossSlash(opp.x, opp.y - 58, st.glow, 1.2 + chargeScale * 1.0, '#ffffff');
+          const callout = chargeSec >= 3.0 ? 'GODSPEED FLASH!' : (chargeSec >= 1.0 ? 'CHARGED FLASH!' : 'THUNDERCLAP & FLASH!');
           applyHit(f, opp, {
-            damage: 17, spGain: 0, hitstun: 26, knockX: 4.5, knockY: -6.5, guardDmg: 36, chip: 5,
-            heavy: true, hitX: opp.x, hitY: opp.y - 58, unblockable: true, status: 'shock', callout: 'SHOCKED!'
+            damage: f.skillData.damage || 10, spGain: 0, hitstun: 26,
+            knockX: 4.0 + chargeScale * 5.5, knockY: -5.5 - chargeScale * 4.5,
+            guardDmg: Math.round(24 + chargeScale * 56), chip: Math.round(3 + chargeScale * 5),
+            heavy: true, hitX: opp.x, hitY: opp.y - 58, unblockable: true, status: 'shock', callout
           });
         }
         if (f.stateFrame >= f.stateDuration) { faceOpponent(f, opp); f.state = 'idle'; }
 
-      } else if (f.state === 'thunder_distant') {
-        f.vx *= 0.8;
-        if (f.stateFrame === 6 || f.stateFrame === 16 || f.stateFrame === 26) {
-          const tx = Math.max(LEFT_WALL + 24, Math.min(RIGHT_WALL - 24, opp.x + opp.vx * 6));
-          hazards.push({ kind: 'sky_bolt', owner: f.id, styleId: 'thunder', x: tx, y: GROUND_Y, w: 66, warmup: 18, active: 8, frame: 0, hasHit: false, color: st.glow, secondary: st.secondary });
-          SFX.dash();
-        }
-        if (f.stateFrame >= f.stateDuration) f.state = 'idle';
-
       } else if (f.state === 'thunder_god') {
         const pts = f.skillData.pts;
-        if (f.stateFrame >= 4 && f.stateFrame <= 46 && (f.stateFrame - 4) % 7 === 0) {
-          const idx = f.skillData.seg++;
-          if (idx < pts.length - 1) {
-            const A = pts[idx]; const B = pts[idx + 1];
-            f.x = B.x; f.y = Math.min(GROUND_Y, B.y + 44); f.facing = B.x >= A.x ? 1 : -1; snapScarf(f);
-            addAfterimage(f, st.glow);
-            spawnBolt(A.x, A.y, B.x, B.y, st.glow, '#ffffff', 11, 30);
-            spawnBolt(A.x, A.y + 10, B.x, B.y - 10, st.secondary, '#ffffff', 4.5, 26);
-            SFX.elemental('thunder', false); match.shake = 6;
-            if (pointToSegmentDist(opp.x, opp.y - 54, A.x, A.y, B.x, B.y) < 92 && opp.state !== 'ko') {
-              opp.hp = Math.max(1, opp.hp - 5); opp.hitFlash = 5;
-              opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 28; opp.vx = 0; opp.vy = -2.2;
-              f.comboCount++; f.comboTimer = 80; spawnSparks(opp.x, opp.y - 54, st.glow, 12, 9, 'thunder'); SFX.hit(false);
+        if (f.stateFrame >= 4 && f.stateFrame <= 51) {
+          const rel = f.stateFrame - 4;
+          const segIdx = Math.floor(rel / 8);
+          const segFrame = rel % 8;
+          if (segIdx < pts.length - 1) {
+            const A = pts[segIdx]; const B = pts[segIdx + 1];
+            const t = (segFrame + 1) / 8;
+            const curX = lerp(A.x, B.x, t);
+            const curY = lerp(A.y, B.y, t);
+            const prevX = f.skillData.prevX;
+            const prevY = f.skillData.prevY;
+            const sdx = B.x - A.x; const sdy = B.y - A.y;
+            const sLen = Math.hypot(sdx, sdy) || 1;
+            f.skillData.dragAng = Math.atan2(sdy, sdx);
+            f.x = curX; f.y = Math.min(GROUND_Y, curY + 44); f.facing = sdx >= 0 ? 1 : -1; snapScarf(f);
+            if (segFrame === 0) {
+              spawnBolt(A.x, A.y, B.x, B.y, st.glow, '#ffffff', 12, 30);
+              spawnBolt(A.x, A.y + 10, B.x, B.y - 10, st.secondary, '#ffffff', 5, 26);
+              SFX.elemental('thunder', false); match.shake = 6;
             }
+            if (segFrame % 2 === 0) {
+              addAfterimage(f, st.glow);
+              spawnSparks(curX, curY, st.glow, 4, 6, 'thunder');
+              spawnSparks(curX, curY, '#fb923c', 2, 5, 'flame');
+            }
+            if (!f.skillData.caught && opp.state !== 'ko' && opp.invuln <= 0 && pointToSegmentDist(opp.x, opp.y - 54, prevX, prevY, curX, curY) < 78) {
+              f.skillData.caught = true;
+              opp.hp = Math.max(1, opp.hp - 4); opp.hitFlash = 6;
+              f.comboCount++; f.comboTimer = 80;
+              spawnCrossSlash(opp.x, opp.y - 54, st.glow, 1.45, '#ffffff');
+              spawnText(opp.x, opp.y - 122, 'PIERCED!', '#fde047', 1.1);
+              SFX.hit(true); match.shake = 9;
+            }
+            if (f.skillData.caught && opp.state !== 'ko') {
+              opp.x = Math.max(LEFT_WALL + 20, Math.min(RIGHT_WALL - 20, curX - (sdx / sLen) * 26));
+              opp.y = Math.min(GROUND_Y, Math.max(104, curY - (sdy / sLen) * 20 + 48));
+              opp.vx = 0; opp.vy = 0; opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 28;
+              opp.facing = -f.facing; snapScarf(opp);
+              if (segFrame === 7) {
+                opp.hp = Math.max(1, opp.hp - 4); opp.hitFlash = 5;
+                f.comboCount++; f.comboTimer = 80;
+                spawnSparks(opp.x, opp.y - 54, st.glow, 12, 9, 'thunder');
+                spawnBolt(opp.x - 24, opp.y - 80, opp.x + 24, opp.y - 20, st.secondary, '#ffffff', 4, 10);
+                SFX.hit(false);
+              }
+            }
+            f.skillData.prevX = curX; f.skillData.prevY = curY;
           }
         }
         if (f.stateFrame === 52) {
-          f.y = GROUND_Y; snapScarf(f); SFX.elemental('thunder', true);
-          spawnBolt(opp.x, 0, opp.x, GROUND_Y, st.glow, '#ffffff', 18, 24);
-          spawnBolt(opp.x - 36, 0, opp.x + 24, GROUND_Y, st.secondary, '#ffffff', 7, 22);
-          spawnRing(opp.x, GROUND_Y - 12, st.glow, 160, 7); spawnSparks(opp.x, opp.y - 46, st.glow, 34, 12, 'thunder');
+          const slamPt = pts[pts.length - 1];
+          f.x = slamPt.x; f.y = GROUND_Y; snapScarf(f); SFX.elemental('thunder', true);
+          if (f.skillData.caught && opp.state !== 'ko') {
+            opp.x = Math.max(LEFT_WALL + 24, Math.min(RIGHT_WALL - 24, slamPt.x + f.facing * 24));
+            opp.y = GROUND_Y; snapScarf(opp);
+          }
+          const hitX = f.skillData.caught ? opp.x : slamPt.x;
+          spawnBolt(hitX, 0, hitX, GROUND_Y, st.glow, '#ffffff', 18, 24);
+          spawnBolt(hitX - 36, 0, hitX + 24, GROUND_Y, st.secondary, '#ffffff', 7, 22);
+          spawnRing(hitX, GROUND_Y - 12, st.glow, 160, 7); spawnSparks(hitX, GROUND_Y - 46, st.glow, 34, 12, 'thunder');
           match.hitstop = 14; match.shake = 15;
-          if (opp.state !== 'ko') {
+          if (opp.state !== 'ko' && (f.skillData.caught || Math.abs(opp.x - slamPt.x) < 120)) {
             applyHit(f, opp, {
               damage: 18, spGain: 0, hitstun: 36, knockX: 11.5, knockY: -10.5, guardDmg: 100, chip: 12,
               heavy: true, hitX: opp.x, hitY: opp.y - 54, unblockable: true, ignoreInvuln: true,
@@ -3414,20 +3534,7 @@
         const target = hz.owner === 1 ? p2 : p1;
         const caster = hz.owner === 1 ? p1 : p2;
 
-        if (hz.kind === 'sky_bolt') {
-          if (hz.frame === hz.warmup) {
-            SFX.elemental('thunder', true); match.shake = 7;
-            spawnBolt(hz.x, 0, hz.x, GROUND_Y, hz.color, '#ffffff', 11, 16);
-            spawnBolt(hz.x - 14, 0, hz.x + 12, GROUND_Y, hz.secondary, '#ffffff', 4.5, 14);
-            spawnRing(hz.x, GROUND_Y - 8, hz.color, 68, 4); spawnSparks(hz.x, GROUND_Y - 14, hz.color, 16, 8, 'thunder');
-          }
-          if (hz.frame >= hz.warmup && hz.frame < hz.warmup + hz.active && !hz.hasHit) {
-            if (boxesOverlap({ x: hz.x - hz.w * 0.5, y: 0, w: hz.w, h: GROUND_Y }, getHurtBox(target))) {
-              hz.hasHit = true;
-              applyHit(caster, target, { damage: 8, spGain: 0, hitstun: 22, knockX: 3.0, knockY: -7.5, guardDmg: 22, chip: 3, heavy: true, hitX: target.x, hitY: target.y - 54, status: 'shock', callout: 'DISTANT THUNDER!' });
-            }
-          }
-        } else if (hz.kind === 'moonbow') {
+        if (hz.kind === 'moonbow') {
           if (hz.frame === hz.warmup) {
             SFX.elemental('moon', false); match.shake = 7;
             spawnMoonbowColumn(hz.x, hz.curveDir);
@@ -3565,7 +3672,7 @@
 
       const in1 = gameMode === 'cpu' ? computeAIInput(p1, p2) : readPlayerInput(1);
       const in2 = gameMode === '2p' ? readPlayerInput(2) : (gameMode === 'train'
-        ? { left: false, right: false, jump: false, block: false, dash: false, light: false, heavy: false, s1: false, s2: false, s3: false }
+        ? { left: false, right: false, jump: false, block: false, dash: false, light: false, heavy: false, s1: false, s1Held: false, s2: false, s3: false }
         : computeAIInput(p2, p1));
 
       updateFighter(p1, p2, in1);
@@ -3652,12 +3759,14 @@
         speed = 0.58;
       } else if (f.state === 'water_calm') {
         target.lean = 0.02; target.crouch = 4; target.rArm = 0.22; target.rFore = -0.2; target.swordAng = 0.85; speed = 0.4;
-      } else if (f.state === 'thunder_distant' || f.state === 'moon_moonbow' || f.state === 'stone_smash' || f.state === 'stone_justice') {
+      } else if (f.state === 'moon_moonbow' || f.state === 'stone_smash' || f.state === 'stone_justice') {
         target.lean = -0.14; target.rArm = -2.6; target.rFore = -0.2; target.swordAng = -1.55; speed = 0.5;
       } else if (f.state === 'flame_rising') {
         target.lean = 0.15; target.crouch = -8; target.rArm = -2.5; target.rFore = -0.15; target.swordAng = -1.4; target.rLeg = 0.6; target.rKnee = 0.9; speed = 0.6;
+      } else if (f.state === 'thunder_flash_charge') {
+        target.lean = 0.68; target.crouch = 28; target.lLeg = -0.84; target.rLeg = 0.80; target.rArm = -0.5; target.rFore = 0.9; target.swordAng = -2.95; speed = 0.7;
       } else if (f.state === 'thunder_flash') {
-        if (f.stateFrame < 8) { target.lean = 0.65; target.crouch = 26; target.lLeg = -0.82; target.rLeg = 0.78; target.rArm = -0.5; target.rFore = 0.9; target.swordAng = -2.95; }
+        if (f.stateFrame < (f.skillData.dashFrame || 5)) { target.lean = 0.65; target.crouch = 26; target.lLeg = -0.82; target.rLeg = 0.78; target.rArm = -0.5; target.rFore = 0.9; target.swordAng = -2.95; }
         else { target.lean = 0.52; target.crouch = 14; target.rArm = 1.3; target.swordAng = 0.05; }
         speed = 0.65;
       } else if (f.state === 'hitstun') {
@@ -3831,6 +3940,49 @@
         ctx.fillStyle = 'rgba(220, 38, 38, 0.42)'; ctx.beginPath(); ctx.ellipse(0, 0, 74, 48, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(251, 146, 60, 0.58)'; ctx.beginPath(); ctx.ellipse(14, 0, 52, 32, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(254, 240, 138, 0.85)'; ctx.beginPath(); ctx.arc(36, -8, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      if (!isGhost && f.state === 'thunder_flash_charge') {
+        const chargeSec = (f.skillData.chargeFrames || 0) * FIXED_DT;
+        const chargeScale = Math.min(1, chargeSec / 4.0);
+        const pulse = 38 + chargeScale * 26 + Math.sin(performance.now() * 0.03) * 5;
+        ctx.save();
+        ctx.strokeStyle = chargeScale >= 0.5 ? '#38bdf8' : '#fde047';
+        ctx.lineWidth = 2.5 + chargeScale * 2.5;
+        ctx.globalAlpha = 0.65 + 0.25 * Math.sin(performance.now() * 0.04);
+        ctx.beginPath(); ctx.ellipse(f.x, GROUND_Y + 1, pulse, 10 + chargeScale * 4, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(f.x, f.y - 44, 30 + chargeScale * 18, 0, Math.PI * 2); ctx.stroke();
+        // Compact power badge above head
+        const dmg = Math.round(10 + chargeSec * 7);
+        const label = `⚡ ${dmg} DMG`;
+        ctx.globalAlpha = 0.95;
+        ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace';
+        const tw = ctx.measureText(label).width + 14;
+        const bx = f.x - tw * 0.5;
+        const by = f.y - 122;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 6); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
+        ctx.fillText(label, f.x, by + 14);
+        ctx.restore();
+      }
+
+      if (!isGhost && f.state === 'thunder_god' && f.stateFrame >= 4 && f.stateFrame < 52) {
+        ctx.save();
+        ctx.translate(f.x, f.y - 52);
+        ctx.rotate(f.skillData.dragAng || 0);
+        // Blazing golden-amber & cyan Flaming Thunder Dragon envelope!
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.34)';
+        ctx.beginPath(); ctx.ellipse(10, 0, 74, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.56)';
+        ctx.beginPath(); ctx.ellipse(22, 0, 52, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-42, -14); ctx.quadraticCurveTo(0, -28, 60, -8); ctx.moveTo(-36, 14); ctx.quadraticCurveTo(8, 28, 62, 6); ctx.stroke();
+        // Glowing dragon eye & snout
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(46, -5, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(48, -5, 2.2, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
@@ -4128,12 +4280,12 @@
 
       for (const hz of hazards) {
         ctx.save();
-        if (hz.kind === 'sky_bolt' || hz.kind === 'moonbow') {
+        if (hz.kind === 'moonbow') {
           if (hz.frame < hz.warmup) {
             const p = hz.frame / hz.warmup;
             ctx.strokeStyle = hz.color; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(hz.x, GROUND_Y + 2, 34 * (1.2 - p * 0.3), 9, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = hz.kind === 'moonbow' ? `rgba(244, 114, 182, ${0.18 + p * 0.35})` : `rgba(253, 224, 71, ${0.15 + p * 0.35})`;
+            ctx.fillStyle = `rgba(244, 114, 182, ${0.18 + p * 0.35})`;
             ctx.fill();
           }
         } else if (hz.kind === 'flame_geyser') {
@@ -4474,19 +4626,27 @@
         ctx.beginPath(); ctx.roundRect(spX - 8, spY - 18, spW + 16, 40, 8); ctx.fill(); ctx.stroke();
 
         ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace'; ctx.textAlign = isLeft ? 'left' : 'right';
-        ctx.fillStyle = f.sp >= 100 ? '#fbbf24' : PAL.hudSub;
-        const spStatus = f.sp >= 100 ? `★ ${st.forms.s3.short.toUpperCase()}` : (f.sp >= 50 ? `${st.forms.s2.short.toUpperCase()}` : (f.sp >= 35 ? `${st.forms.s1.short.toUpperCase()}` : 'BREATHING GAUGE'));
+        ctx.fillStyle = (f.sp >= getFormCost(st, 's3') || f.state === 'thunder_flash_charge') ? '#fbbf24' : PAL.hudSub;
+        const c1 = getFormCost(st, 's1');
+        const c2 = st.forms.s2 ? getFormCost(st, 's2') : Infinity;
+        const c3 = getFormCost(st, 's3');
+        const spStatus = f.state === 'thunder_flash_charge'
+          ? `⚡ CHARGING · ${Math.round(10 + (f.skillData.chargeFrames || 0) * FIXED_DT * 7)} DMG`
+          : (st.forms.s3 && f.sp >= c3 ? `★ ${st.forms.s3.short.toUpperCase()}`
+            : (st.forms.s2 && f.sp >= c2 ? `${st.forms.s2.short.toUpperCase()}`
+              : (st.forms.s1 && f.sp >= c1 ? `${st.forms.s1.short.toUpperCase()}` : 'BREATHING GAUGE')));
         ctx.fillText(`${spStatus} · ${Math.floor(f.sp)}%`, isLeft ? spX : spX + spW, spY - 4);
 
         ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(spX, spY, spW, spH);
         const fillW = spW * (f.sp / 100);
         const grad = ctx.createLinearGradient(spX, spY, spX + spW, spY);
-        grad.addColorStop(0, accent); grad.addColorStop(1, f.sp >= 100 ? '#fbbf24' : glow);
+        grad.addColorStop(0, accent); grad.addColorStop(1, f.sp >= c3 ? '#fbbf24' : glow);
         ctx.fillStyle = grad;
         if (isLeft) ctx.fillRect(spX, spY, fillW, spH); else ctx.fillRect(spX + spW - fillW, spY, fillW, spH);
 
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        for (const mark of [0.35, 0.50]) { const mx = isLeft ? spX + spW * mark : spX + spW * (1 - mark); ctx.fillRect(mx - 1, spY, 2, spH); }
+        const ticks = st.forms.s2 ? [c1 / 100, c2 / 100] : [c1 / 100];
+        for (const mark of ticks) { const mx = isLeft ? spX + spW * mark : spX + spW * (1 - mark); ctx.fillRect(mx - 1, spY, 2, spH); }
       }
 
       drawPlayerBar(p1, true);
@@ -4507,9 +4667,14 @@
       const b1 = document.getElementById('btn-s1');
       const b2 = document.getElementById('btn-s2');
       const b3 = document.getElementById('btn-s3');
+      const st1 = getStyle(p1);
       const readyClass = 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent';
       const idleClass = 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] opacity-60';
-      [[b1, p1.sp >= 35], [b2, p1.sp >= 50], [b3, p1.sp >= 100]].forEach(([el, ok]) => {
+      [
+        [b1, Boolean(st1.forms.s1) && (p1.sp >= getFormCost(st1, 's1') || p1.state === 'thunder_flash_charge')],
+        [b2, Boolean(st1.forms.s2) && p1.sp >= getFormCost(st1, 's2')],
+        [b3, Boolean(st1.forms.s3) && p1.sp >= getFormCost(st1, 's3')]
+      ].forEach(([el, ok]) => {
         el.className = `skill-btn px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${ok ? readyClass : idleClass}`;
       });
     }
@@ -4556,22 +4721,37 @@
       document.getElementById('p1-style-label').textContent = gameMode === 'cpu' ? 'CPU 1' : 'P1';
       document.getElementById('p2-style-label').textContent = gameMode === '2p' ? 'P2' : (gameMode === 'train' ? 'Dummy' : (gameMode === 'cpu' ? 'CPU 2' : 'CPU'));
 
+      const c1 = getFormCost(s1, 's1');
+      const c2 = s1.forms.s2 ? getFormCost(s1, 's2') : null;
+      const c3 = getFormCost(s1, 's3');
       document.getElementById('lbl-s1').textContent = s1.forms.s1.short;
-      document.getElementById('lbl-s2').textContent = s1.forms.s2.short;
+      document.getElementById('cost-s1').textContent = s1.forms.s1.costLabel ? '10+' : String(c1);
+      const b2 = document.getElementById('btn-s2');
+      if (s1.forms.s2) {
+        b2.style.display = '';
+        document.getElementById('lbl-s2').textContent = s1.forms.s2.short;
+        document.getElementById('cost-s2').textContent = String(c2);
+      } else {
+        b2.style.display = 'none';
+      }
       document.getElementById('lbl-s3').textContent = `★ ${s1.forms.s3.short}`;
+      document.getElementById('cost-s3').textContent = String(c3);
 
       document.getElementById('modal-style-title').textContent = `${s1.name} (${s1.kanji}) — Unique Forms`;
       document.getElementById('modal-style-sub').textContent = `Passive: ${s1.passiveShort}`;
 
-      document.getElementById('modal-forms-grid').innerHTML = [
-        { cost: '35 SP', f: s1.forms.s1, cls: 'text-[var(--warning)]' },
-        { cost: '50 SP', f: s1.forms.s2, cls: 'text-[var(--primary)]' },
-        { cost: '100 SP', f: s1.forms.s3, cls: 'text-[var(--error)]' }
-      ].map(item => `
+      const formItems = [
+        { key: 's1', f: s1.forms.s1, cls: 'text-[var(--warning)]' },
+        { key: 's2', f: s1.forms.s2, cls: 'text-[var(--primary)]' },
+        { key: 's3', f: s1.forms.s3, cls: 'text-[var(--error)]' }
+      ].filter(item => Boolean(item.f));
+      const grid = document.getElementById('modal-forms-grid');
+      grid.className = `grid grid-cols-1 ${formItems.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2.5`;
+      grid.innerHTML = formItems.map(item => `
         <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-[var(--foreground)]">${item.f.short}</span>
-            <span class="font-mono font-bold ${item.cls} shrink-0">${item.cost}</span>
+            <span class="font-mono font-bold ${item.cls} shrink-0">${item.f.costLabel || `${getFormCost(s1, item.key)} SP`}</span>
           </div>
           <div class="text-xs font-semibold text-[var(--primary)]">${item.f.tag}</div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">${item.f.desc}</p>
@@ -4600,6 +4780,19 @@
           : 'px-2.5 py-1 rounded-md font-semibold transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
       });
 
+      const s1Label = s1.id === 'thunder' ? `${s1.forms.s1.short} (Hold)` : s1.forms.s1.short;
+      const p1CostHint = s1.forms.s2
+        ? `${s1.forms.s1.costLabel || `${getFormCost(s1, 's1')}`}/${getFormCost(s1, 's2')}/${getFormCost(s1, 's3')} SP`
+        : `${s1.forms.s1.costLabel || `${getFormCost(s1, 's1')} SP`}/${getFormCost(s1, 's3')} SP`;
+      const s2Strip = s1.forms.s2 ? ` <span class="kbd">I</span> ${s1.forms.s2.short}` : '';
+      const p1FormKeys2P = s1.forms.s2 ? `<span class="kbd">R</span> / <span class="kbd">T</span> / <span class="kbd">Y</span>` : `<span class="kbd">R</span> / <span class="kbd">Y</span>`;
+      const p1FormKeys1P = s1.forms.s2 ? `<span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span>` : `<span class="kbd">U</span> / <span class="kbd">O</span>`;
+      const s2Styles = BREATHING_STYLES[p2StyleId];
+      const p2CostHint = s2Styles.forms.s2
+        ? `${s2Styles.forms.s1.costLabel || `${getFormCost(s2Styles, 's1')}`}/${getFormCost(s2Styles, 's2')}/${getFormCost(s2Styles, 's3')} SP`
+        : `${s2Styles.forms.s1.costLabel || `${getFormCost(s2Styles, 's1')} SP`}/${getFormCost(s2Styles, 's3')} SP`;
+      const p2FormKeys = s2Styles.forms.s2 ? `<span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span> (or <span class="kbd">4</span>/<span class="kbd">5</span>/<span class="kbd">6</span>)` : `<span class="kbd">U</span> / <span class="kbd">O</span> (or <span class="kbd">4</span>/<span class="kbd">6</span>)`;
+
       if (gameMode === 'cpu') {
         strip.innerHTML = `
           <div class="flex flex-wrap items-center gap-1.5">
@@ -4613,11 +4806,11 @@
         strip.innerHTML = `
           <div class="flex flex-wrap items-center gap-1.5">
             <strong class="text-[var(--foreground)]">P1:</strong>
-            <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard <span class="kbd">Q</span> Dash <span class="kbd">F</span>/<span class="kbd">G</span> Slash <span class="kbd">R</span><span class="kbd">T</span><span class="kbd">Y</span> Forms
+            <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard <span class="kbd">Q</span> Dash <span class="kbd">F</span>/<span class="kbd">G</span> Slash ${p1FormKeys2P} Forms
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <strong class="text-[var(--foreground)]">P2:</strong>
-            <span class="kbd">←</span><span class="kbd">→</span> Move <span class="kbd">↑</span> Jump <span class="kbd">↓</span> Guard <span class="kbd">/</span> Dash <span class="kbd">J</span>/<span class="kbd">K</span> Slash <span class="kbd">U</span><span class="kbd">I</span><span class="kbd">O</span> Forms
+            <span class="kbd">←</span><span class="kbd">→</span> Move <span class="kbd">↑</span> Jump <span class="kbd">↓</span> Guard <span class="kbd">/</span> Dash <span class="kbd">J</span>/<span class="kbd">K</span> Slash ${s2Styles.forms.s2 ? `<span class="kbd">U</span><span class="kbd">I</span><span class="kbd">O</span>` : `<span class="kbd">U</span><span class="kbd">O</span>`} Forms
           </div>`;
       } else {
         strip.innerHTML = `
@@ -4625,22 +4818,22 @@
             <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard / Parry <span class="kbd">Space</span> Dash
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="kbd">J</span> Light <span class="kbd">K</span> Heavy <span class="kbd">U</span> ${s1.forms.s1.short} <span class="kbd">I</span> ${s1.forms.s2.short} <span class="kbd">O</span> ${s1.forms.s3.short}
+            <span class="kbd">J</span> Light <span class="kbd">K</span> Heavy <span class="kbd">U</span> ${s1Label}${s2Strip} <span class="kbd">O</span> ${s1.forms.s3.short}
           </div>`;
       }
 
       m1.innerHTML = gameMode === '2p'
         ? `<div>Move/Jump/Guard: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> · Dash: <span class="kbd">Q</span> / <span class="kbd">LShift</span></div>
            <div>Light / Heavy Slash: <span class="kbd">F</span> / <span class="kbd">G</span></div>
-           <div>Breathing Forms (35/50/100 SP): <span class="kbd">R</span> / <span class="kbd">T</span> / <span class="kbd">Y</span></div>`
+           <div>Breathing Forms (${p1CostHint}): ${p1FormKeys2P}</div>`
         : `<div>Move/Jump/Guard: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> or Arrows · Dash: <span class="kbd">Space</span></div>
            <div>Light / Heavy Slash: <span class="kbd">J</span> / <span class="kbd">K</span> (or <span class="kbd">F</span> / <span class="kbd">G</span>)</div>
-           <div>Breathing Forms (35/50/100 SP): <span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span></div>`;
+           <div>Breathing Forms (${p1CostHint}): ${p1FormKeys1P}</div>`;
 
       m2.innerHTML = `
         <div>Move/Jump/Guard: <span class="kbd">↑</span> <span class="kbd">←</span> <span class="kbd">↓</span> <span class="kbd">→</span> · Dash: <span class="kbd">RShift</span> / <span class="kbd">/</span></div>
         <div>Light / Heavy Slash: <span class="kbd">J</span> / <span class="kbd">K</span> (or Numpad <span class="kbd">1</span> / <span class="kbd">2</span>)</div>
-        <div>Breathing Forms (35/50/100 SP): <span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span> (or <span class="kbd">4</span>/<span class="kbd">5</span>/<span class="kbd">6</span>)</div>`;
+        <div>Breathing Forms (${p2CostHint}): ${p2FormKeys}</div>`;
     }
 
     function toggleMoveList() {
@@ -4665,7 +4858,7 @@
     document.getElementById('p2-style').addEventListener('change', (e) => {
       p2StyleId = e.target.value; e.currentTarget.blur();
       p2.styleId = p2StyleId; p2.name = BREATHING_STYLES[p2StyleId].short; p2.sunMarkTimer = p2StyleId === 'sun' ? 240 : 0; snapScarf(p2);
-      refreshStyleUI();
+      refreshStyleUI(); refreshKeybindUI();
       if (gameMode !== 'train') startNewMatch();
     });
 
