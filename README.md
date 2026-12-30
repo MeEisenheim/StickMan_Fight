@@ -7,7 +7,7 @@ A 1-on-1 stickman sword fighting game featuring **13 Demon Slayer Breathing & Bl
 - **Love Breathing (`恋の呼吸` — Mitsuri Kanroji)** — *Anime Bending Whip Sword (+24% Reach) · Charmed (-25% Foe Dmg)*: **Shivers of First Love** (190px undulating S-curve whip lash), **Swaying Love, Wildclaw** (aerial somersault figure-8 ribbons), **Cat-Legged Winds of Love** (6-wave bending whip hurricane).
 - **Serpent Breathing (`蛇の呼吸` — Obanai Iguro)** — *Wavy Kris Blade (30% Guard Chip) · Kaburamaru · Coil Venom*: **Winding Serpent Slash** (unblockable weaving S-lunge), **Coil Choke** (360° constriction draining Guard & SP), **Slithering Serpent** (colossal weaving Giant Serpent).
 - **Moon Breathing (`月の呼吸`)** — *+30% Extended Blade · +20% Speed · Crescent Bleed*: **Dark Moon**, **Calamitous Eddy**, **Moonbow, Half Moon** (2 waves of 6 cascading moonbeams).
-- **Sun Breathing (`ヒノカミ神楽`)** — *Back-to-Front Blink Light Combo · Always-Active Sun Mark (+20% Dmg) · +25% SP*: **Hinokami Kagura**, **Fake Rainbow → Fire Wheel**, **Thirteenth Form**.
+- **Sun Breathing (`ヒノカミ神楽`)** — *5-Hit Fast Blink Light Combo (+40% Atk Speed) · Hanafuda Earrings · Always-Active Sun Mark (+20% Dmg) · +25% SP*: **Hinokami Kagura**, **Fake Rainbow → Fire Wheel**, **Thirteenth Form**.
 - **Water Breathing (`水の呼吸`)** — *Soaked (-30% Slow) · Wider Parry*: **Water Wheel**, **Waterfall Basin**, **Dead Calm → Constant Flux (+12 HP Heal)**.
 - **Thunder Breathing (`雷の呼吸`)** — *Shocked Stun · +18% Speed*: **Thunderclap & Flash**, **Distant Thunder**, **Flaming Thunder God**.
 - **Flame Breathing (`炎の呼吸`)** — *Burning DoT · +15% Damage*: **Rising Scorching Sun**, **Blooming Flame Undulation**, **Rengoku**.
