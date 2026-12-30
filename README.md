@@ -1,8 +1,8 @@
 # Ink & Steel — 1v1 Stickman Sword Duel (Hashira & Upper Moon Arts)
 
-A 1-on-1 stickman sword fighting game featuring **13 Demon Slayer Breathing & Blood Demon Art Styles (38 mechanically unique skills)**, anime-accurate weapons (Mitsuri's physics-bending whip sword, Obanai's wavy Kris blade + Kaburamaru, Gyutaro's dual blood sickles + sister Daki summon), perfect parries, sword clashes, CPU vs CPU spectator mode, procedural elemental Web Audio SFX, and 7 elemental status effects.
+A 1-on-1 stickman sword fighting game featuring **13 Demon Slayer Breathing & Blood Demon Art Styles (41 mechanically unique skills)**, anime-accurate weapons (Mitsuri's physics-bending whip sword, Obanai's wavy Kris blade + Kaburamaru, Gyutaro's dual blood sickles + sister Daki summon), perfect parries, sword clashes, CPU vs CPU spectator mode, procedural elemental Web Audio SFX, and 7 elemental status effects.
 
-## 13 Combat Styles (38 Unique Skills)
+## 13 Combat Styles (41 Unique Skills)
 - **Gyutaro & Daki (`上弦の陸` — Upper Moon Six)** — *Dual Blood Sickles · Toxic Bleed & Poison · +12% Speed*: **Flying Blood Sickles** (4 homing blood sickle arcs), **Rampant Arc Rampage** (360° dual-sickle blood dome), **Daki & Gyutaro Assault** (summons sister Daki with Eight-Layered Obi sashes + Gyutaro's Rotating Circular Blood Slashes).
 - **Love Breathing (`恋の呼吸` — Mitsuri Kanroji)** — *Anime Bending Whip Sword (+24% Reach) · Charmed (-25% Foe Dmg)*: **Shivers of First Love** (190px undulating S-curve whip lash), **Swaying Love, Wildclaw** (aerial somersault figure-8 ribbons), **Cat-Legged Winds of Love** (6-wave bending whip hurricane).
 - **Serpent Breathing (`蛇の呼吸` — Obanai Iguro)** — *Wavy Kris Blade (30% Guard Chip) · Kaburamaru · Coil Venom*: **Winding Serpent Slash** (unblockable weaving S-lunge), **Coil Choke** (360° constriction draining Guard & SP), **Slithering Serpent** (colossal weaving Giant Serpent).
@@ -10,7 +10,7 @@ A 1-on-1 stickman sword fighting game featuring **13 Demon Slayer Breathing & Bl
 - **Sun Breathing (`ヒノカミ神楽`)** — *5-Hit Fast Blink Light Combo (+40% Atk Speed) · Hanafuda Earrings · Always-Active Sun Mark (+20% Dmg) · +25% SP*: **Hinokami Kagura**, **Fake Rainbow → Fire Wheel**, **Thirteenth Form**.
 - **Water Breathing (`水の呼吸`)** — *Soaked (-30% Slow) · Wider Parry*: **Water Wheel**, **Waterfall Basin**, **Dead Calm → Constant Flux (+12 HP Heal)**.
 - **Thunder Breathing (`雷の呼吸`)** — *Shocked Stun · +18% Speed*: **Thunderclap & Flash** (10 SP base; hold to charge at 10 SP/s), **Flaming Thunder God** (piercing carry lightning blitz).
-- **Flame Breathing (`炎の呼吸`)** — *Burning DoT · +15% Damage*: **Rising Scorching Sun**, **Blooming Flame Undulation**, **Rengoku**.
+- **Flame Breathing (`炎の呼吸`)** — *5 Flame Command Arts (Heavy) · Burning DoT · +15% Damage · Guard Crush*: **Unknowing Fire** (`Dash + Heavy`), **Rising Scorching Sun** (`Parry + Heavy`), **Blazing Universe** (`Jump + Heavy`), **Flame Undulation** (`Backward + Heavy`), **Flame Tiger** (`Parry + Forward + Heavy`), **Rengoku** (`100 SP`).
 - **Wind Breathing (`風の呼吸`)** — *+12% Speed · Gale Knockback*: **Dust Whirlwind Cutter**, **Claws-Purifying Wind**, **Primary Gale Slash**.
 - **Mist Breathing (`霞の呼吸`)** — *Misted (-25% Slow) · Longer Invuln Dash*: **Eight-Layered Mist**, **Shifting Flow**, **Obscuring Clouds**.
 - **Sound Breathing (`音の呼吸`)** — *Flashy Explosion Every 3rd Hit*: **Roar**, **Resounding Slashes**, **String Performance**.

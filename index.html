@@ -548,7 +548,7 @@
         name: 'Flame Breathing',
         short: 'FLAME',
         kanji: '炎の呼吸',
-        passiveShort: 'Burning DoT · +15% Damage · Guard Crush',
+        passiveShort: '5 Flame Command Arts (Heavy) · Burning DoT · +15% Dmg · Guard Crush',
         accent: '#dc2626',
         glow: '#fb923c',
         secondary: '#fef08a',
@@ -565,24 +565,43 @@
         guardTakenMult: 1.0,
         guardBreakMult: 1.25,
         spMult: 1.0,
-        forms: {
-          s1: {
+        commandArts: [
+          {
+            short: 'Unknowing Fire',
+            cmd: 'Dash + Heavy Slash',
+            tag: 'First Form · Rapid Horizontal Charge',
+            desc: 'Charges forward rapidly and delivers a powerful horizontal slash.'
+          },
+          {
             short: 'Rising Scorching Sun',
-            tag: 'Anti-Air Uppercut · Burn',
-            banner: 'FLAME BREATHING · SECOND FORM',
-            subBanner: 'RISING SCORCHING SUN',
-            callout: 'RISING SCORCHING SUN!',
-            desc: 'Invulnerable rising flaming uppercut that launches aerial or rushing foes skyward and inflicts Burning.'
+            cmd: 'Parry + Heavy Slash',
+            tag: 'Second Form · Rising Flame Arc',
+            desc: 'Performs an upward slash that rises in a near-perfect arc.'
           },
-          s2: {
+          {
+            short: 'Blazing Universe',
+            cmd: 'Jump + Heavy Slash',
+            tag: 'Third Form · Mid-Air Downward Arc',
+            desc: 'Executes a heavy downward arcing slash from mid-air.'
+          },
+          {
             short: 'Flame Undulation',
-            tag: 'Fire Vortex + 3 Geysers',
-            banner: 'FLAME BREATHING · FOURTH FORM',
-            subBanner: 'BLOOMING FLAME UNDULATION',
-            callout: 'FLAME UNDULATION!',
-            desc: '360° fire shield erases projectiles, then slams the floor to send 3 erupting volcanic fire geysers forward.'
+            cmd: 'Backward + Heavy Slash',
+            tag: 'Fourth Form · Circular Flame Deflection',
+            desc: 'Swings the blade in a continuous circular motion to deflect and defend against incoming attacks.'
           },
+          {
+            short: 'Flame Tiger',
+            cmd: 'Parry + Forward + Heavy Slash',
+            tag: 'Fifth Form · Rapid Tiger Lunge',
+            desc: 'Unleashes a rapid series of slashes that form the shape of a tiger, lunging toward the target.'
+          }
+        ],
+        forms: {
+          s1: null,
+          s2: null,
           s3: {
+            cost: 100,
             short: 'Rengoku',
             tag: 'Unstoppable Dragon Charge',
             banner: 'FLAME BREATHING · NINTH FORM',
@@ -1385,6 +1404,10 @@
       slashEffects.push({ kind: 'moonbow', x, curveDir, life: 26, maxLife: 26 });
     }
 
+    function spawnFlameArc(x, y, r, startAng, endAng, ccw = false) {
+      slashEffects.push({ kind: 'flame_arc', x, y, r, startAng, endAng, ccw, life: 22, maxLife: 22 });
+    }
+
     function spawnWhipWave(x1, y1, x2, y2, amp = 34, color = '#f472b6', secondary = '#fdf2f8', life = 22) {
       slashEffects.push({ kind: 'whip_wave', x1, y1, x2, y2, amp, color, secondary, phase: Math.random() * 6, life, maxLife: life });
     }
@@ -1475,6 +1498,42 @@
       SFX.swing(mv.heavy);
     }
 
+    function startFlameArt(f, opp, artState) {
+      const st = getStyle(f);
+      faceOpponent(f, opp);
+      f.state = artState;
+      f.stateFrame = 0;
+      f.hasHit = false;
+      f.hitCounter = 0;
+      f.comboBuffer = false;
+      f.bladeTrail.length = 0;
+      f.skillData = {};
+      if (artState === 'flame_unknowing') {
+        f.stateDuration = 24; f.invuln = 8;
+        f.skillData = { startX: f.x };
+        SFX.dash(); SFX.elemental('flame', false);
+      } else if (artState === 'flame_rising') {
+        f.stateDuration = 28; f.invuln = 9;
+        f.vx = f.facing * 4.2; f.vy = -12.8;
+        SFX.swing(true); SFX.elemental('flame', false);
+      } else if (artState === 'flame_blazing') {
+        f.stateDuration = 28; f.invuln = 4;
+        if (f.y >= GROUND_Y - 12) { f.y = GROUND_Y - 18; f.vy = -11.5; }
+        else { f.vy = Math.min(f.vy, -2.0); }
+        f.vx = f.facing * 5.6;
+        f.skillData = { landed: false };
+        SFX.swing(true);
+      } else if (artState === 'flame_undulation') {
+        f.stateDuration = 30; f.invuln = 0; f.vx = 0;
+        SFX.elemental('flame', false);
+      } else if (artState === 'flame_tiger') {
+        f.stateDuration = 34; f.invuln = 8;
+        f.vx = f.facing * 6.5;
+        SFX.swing(true); SFX.elemental('flame', false);
+      }
+      spawnSparks(f.x + f.facing * 20, f.y - 52, st.glow, 8, 6, 'flame');
+    }
+
     function setSuperFreeze(f, formKey, freezeFrames, isUlt = false) {
       const st = getStyle(f);
       const fm = st.forms[formKey];
@@ -1487,7 +1546,7 @@
       spawnRing(f.x, f.y - 56, st.glow, isUlt ? 130 : 72, isUlt ? 6 : 4);
     }
 
-    // ---- SKILL 1 — 13 Unique Skills! ----
+    // ---- SKILL 1 — 12 Unique Skills (Flame moved to Heavy commands) ----
     function triggerForm1(f, opp) {
       const st = getStyle(f);
       const cost = getFormCost(st, 's1');
@@ -1513,9 +1572,6 @@
           SFX.elemental('thunder', false);
           spawnRing(f.x, GROUND_Y - 6, st.glow, 52, 3);
           spawnSparks(f.x, f.y - 36, st.glow, 10, 6, 'thunder'); break;
-        case 'flame':
-          f.state = 'flame_rising'; f.stateDuration = 30; f.invuln = 12; f.vx = f.facing * 4.6; f.vy = -15.4;
-          setSuperFreeze(f, 's1', 9, false); break;
         case 'sun':
           f.state = 'sun_hinokami'; f.stateDuration = 24; f.invuln = 10; f.vx = f.facing * 8.5;
           setSuperFreeze(f, 's1', 9, false); break;
@@ -1547,7 +1603,7 @@
       return true;
     }
 
-    // ---- SKILL 2 — 12 Unique Skills (Distant Thunder removed) ----
+    // ---- SKILL 2 — 11 Unique Skills (Distant Thunder removed; Flame moved to Heavy commands) ----
     function triggerForm2(f, opp) {
       const st = getStyle(f);
       const cost = getFormCost(st, 's2');
@@ -1562,9 +1618,6 @@
           setSuperFreeze(f, 's2', 13, false); break;
         case 'water':
           f.state = 'water_basin'; f.stateDuration = 40; f.invuln = 16; f.skillData = { targetX: opp.x, slammed: false };
-          setSuperFreeze(f, 's2', 13, false); break;
-        case 'flame':
-          f.state = 'flame_undulation'; f.stateDuration = 36; f.invuln = 10; f.vx = 0;
           setSuperFreeze(f, 's2', 13, false); break;
         case 'sun':
           f.state = 'sun_rainbow'; f.stateDuration = 26; f.invuln = 16;
@@ -1738,15 +1791,27 @@
       const threatProj = projectiles.find(pr => pr.owner !== f.id && Math.abs(pr.x - f.x) < 175 && Math.sign(pr.vx || (f.x - pr.x)) === Math.sign(f.x - pr.x));
       if (threatProj && Math.random() < cfg.react) {
         if (st.id === 'water' && f.sp >= 100 && Math.random() < 0.45) { inp.s3 = true; return inp; }
-        if ((st.id === 'flame' || st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro') && st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < 0.42) { inp.s2 = true; return inp; }
+        if (st.id === 'flame' && Math.random() < 0.45) { if (dir > 0) inp.left = true; else inp.right = true; inp.heavy = true; return inp; }
+        if ((st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro') && st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < 0.42) { inp.s2 = true; return inp; }
         if (Math.abs(threatProj.x - f.x) < 120 && f.y >= GROUND_Y - 1 && Math.random() < 0.55) inp.jump = true;
         else inp.block = true;
         return inp;
       }
 
+      if (st.id === 'flame' && f.state === 'parry' && Math.random() < cfg.aggr) {
+        if (Math.random() < 0.55) { if (dir > 0) inp.right = true; else inp.left = true; }
+        inp.heavy = true;
+        return inp;
+      }
+
       const oppAttacking = Boolean(MOVES[opp.state]) || opp.state.includes('_');
       if (oppAttacking && dist < 140 && f.ai.blockTimer <= 0) {
-        if (st.id === 'flame' && f.sp >= getFormCost(st, 's1') && opp.y < GROUND_Y - 35 && dist < 115 && Math.random() < cfg.react) { inp.s1 = true; return inp; }
+        if (st.id === 'flame' && dist < 130 && Math.random() < cfg.react * 0.65) {
+          if (opp.y < GROUND_Y - 35) { inp.block = true; inp.heavy = true; return inp; }
+          if (dir > 0) inp.left = true; else inp.right = true;
+          inp.heavy = true;
+          return inp;
+        }
         if (Math.random() < cfg.parry && opp.stateFrame >= 2 && opp.stateFrame <= 7) f.ai.blockTimer = 7;
         else if (Math.random() < cfg.react * 0.55) f.ai.blockTimer = 14 + Math.floor(Math.random() * 10);
       }
@@ -1761,17 +1826,21 @@
           if (st.id === 'sun' && dist < 270) { inp.s3 = true; return inp; }
           if (st.id !== 'water' && st.id !== 'sun') { inp.s3 = true; return inp; }
         }
+        if (st.id === 'flame' && dist > 140 && dist < 310 && Math.random() < cfg.superRate * 1.4) {
+          if (Math.random() < 0.55) { inp.dash = true; inp.heavy = true; return inp; }
+          inp.block = true; if (dir > 0) inp.right = true; else inp.left = true; inp.heavy = true; return inp;
+        }
         if (st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < cfg.superRate * 1.55) {
-          if ((st.id === 'moon' || st.id === 'flame') && dist < 220) { inp.s2 = true; return inp; }
+          if (st.id === 'moon' && dist < 220) { inp.s2 = true; return inp; }
           if (st.id === 'insect' && dist < 270) { inp.s2 = true; return inp; }
-          if (st.id !== 'moon' && st.id !== 'flame' && st.id !== 'insect' && dist > 80) { inp.s2 = true; return inp; }
+          if (st.id !== 'moon' && st.id !== 'insect' && dist > 80) { inp.s2 = true; return inp; }
         }
         const s1Cost = getFormCost(st, 's1');
         const s1Rate = st.id === 'thunder' && f.sp < 25 ? cfg.superRate * 0.7 : cfg.superRate * 1.55;
         if (st.forms.s1 && f.sp >= s1Cost && Math.random() < s1Rate) {
-          if ((st.id === 'flame' || st.id === 'sound' || st.id === 'mist') && dist < 155) { inp.s1 = true; return inp; }
+          if ((st.id === 'sound' || st.id === 'mist') && dist < 155) { inp.s1 = true; return inp; }
           if (st.id === 'thunder' && dist > 70 && dist < 380) { inp.s1 = true; inp.s1Held = true; return inp; }
-          if (st.id !== 'flame' && st.id !== 'sound' && st.id !== 'mist' && st.id !== 'thunder' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
+          if (st.id !== 'sound' && st.id !== 'mist' && st.id !== 'thunder' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
         }
       }
 
@@ -1791,7 +1860,10 @@
       else if (f.ai.action === 'strike_close') { if (Math.random() < 0.72) inp.light = true; else inp.heavy = true; f.ai.action = 'wait'; }
       else if (f.ai.action === 'strike_mid') { if (Math.random() < 0.55) inp.heavy = true; else inp.light = true; f.ai.action = 'approach'; }
 
-      if (f.y < GROUND_Y - 30 && dist < 110 && f.state === 'jump' && f.vy > -2 && Math.random() < cfg.aggr) inp.light = true;
+      if (f.y < GROUND_Y - 30 && f.state === 'jump' && f.vy > -2 && Math.random() < cfg.aggr) {
+        if (st.id === 'flame' && dist < 125) inp.heavy = true;
+        else if (dist < 110) inp.light = true;
+      }
       return inp;
     }
 
@@ -1825,6 +1897,20 @@
       if (defender.state === 'water_calm' && !defender.skillData.triggered) {
         triggerDeadCalmCounter(defender, attacker);
         return 'countered';
+      }
+      if (!ignoreInvuln && defender.state === 'flame_undulation' && defender.stateFrame >= 3 && defender.stateFrame <= 22) {
+        defender.sp = Math.min(100, defender.sp + Math.round(12 * getStyle(defender).spMult));
+        if (attacker.superArmor <= 0 && attacker.state !== 'ko') {
+          attacker.state = 'hitstun'; attacker.stateFrame = 0; attacker.stateDuration = 18;
+          attacker.vx = Math.sign(attacker.x - defender.x || defender.facing) * 8.0;
+        }
+        applyStatusEffect(attacker, 'burn');
+        match.hitstop = 7; match.shake = 5;
+        SFX.parry(); SFX.elemental('flame', false);
+        spawnWheel(defender.x, defender.y - 54, 'flame', 88);
+        spawnRing(hitX, hitY, '#fb923c', 74, 5);
+        spawnText(defender.x, defender.y - 124, 'FLAME DEFLECT!', '#fb923c', 1.12);
+        return 'deflected';
       }
       if (!ignoreInvuln && defender.invuln > 0) return 'evaded';
       if (defender.state === 'ko') return 'ignored';
@@ -2056,7 +2142,11 @@
 
         if (canAct(f)) {
           faceOpponent(f, opp);
-          if (inp.dash) {
+          const holdingForward = (f.facing === 1 && inp.right) || (f.facing === -1 && inp.left);
+          const holdingBackward = (f.facing === 1 && inp.left) || (f.facing === -1 && inp.right);
+          if (st.id === 'flame' && inp.dash && inp.heavy) {
+            startFlameArt(f, opp, 'flame_unknowing');
+          } else if (inp.dash) {
             f.state = 'dash'; f.stateFrame = 0; f.stateDuration = 12;
             f.invuln = st.dashInvuln;
             const dashDir = inp.left ? -1 : (inp.right ? 1 : f.facing);
@@ -2064,7 +2154,15 @@
             SFX.dash();
             if (st.id === 'thunder' || st.id === 'mist' || st.id === 'insect') spawnSparks(f.x, f.y - 36, st.glow, 7, 5, st.id);
           } else if (inp.heavy) {
-            startMove(f, 'heavy');
+            if (st.id === 'flame') {
+              if (inp.jump && f.y >= GROUND_Y - 1) startFlameArt(f, opp, 'flame_blazing');
+              else if (inp.block && holdingForward) startFlameArt(f, opp, 'flame_tiger');
+              else if (inp.block) startFlameArt(f, opp, 'flame_rising');
+              else if (holdingBackward) startFlameArt(f, opp, 'flame_undulation');
+              else startMove(f, 'heavy');
+            } else {
+              startMove(f, 'heavy');
+            }
           } else if (inp.light) {
             startMove(f, 'light1');
           } else if (inp.jump && f.y >= GROUND_Y - 1) {
@@ -2080,11 +2178,18 @@
             else if (inp.right) { f.state = 'walk'; f.vx = walkSpd; }
             else { f.state = 'idle'; f.vx *= 0.72; }
           }
+        } else if (f.state === 'dash' && st.id === 'flame' && inp.heavy) {
+          startFlameArt(f, opp, 'flame_unknowing');
+        } else if (f.state === 'parry' && st.id === 'flame' && inp.heavy) {
+          faceOpponent(f, opp);
+          const holdingForward = (f.facing === 1 && inp.right) || (f.facing === -1 && inp.left);
+          startFlameArt(f, opp, holdingForward ? 'flame_tiger' : 'flame_rising');
         } else if (f.state === 'jump') {
           const maxAir = 5.2 * st.walkMult * slowFactor;
           if (inp.left) f.vx = Math.max(-maxAir, f.vx - 0.35);
           if (inp.right) f.vx = Math.min(maxAir, f.vx + 0.35);
-          if ((inp.light || inp.heavy) && f.y < GROUND_Y - 12) startMove(f, 'air_slash');
+          if (inp.heavy && st.id === 'flame' && f.y < GROUND_Y - 12) startFlameArt(f, opp, 'flame_blazing');
+          else if ((inp.light || inp.heavy) && f.y < GROUND_Y - 12) startMove(f, 'air_slash');
         } else if (MOVES[f.state]) {
           const mv = getMoveData(f);
           if (inp.light && mv.nextCombo) f.comboBuffer = true;
@@ -2535,39 +2640,142 @@
         updateScarf(f); return;
 
       // ===================== FLAME BREATHING =====================
+      } else if (f.state === 'flame_unknowing') {
+        // First Form: Unknowing Fire — rapid horizontal charge + powerful horizontal slash!
+        if (f.stateFrame >= 1 && f.stateFrame <= 9) {
+          f.vx = f.facing * 18.5 * slowFactor;
+          if (f.stateFrame % 2 === 0) {
+            addAfterimage(f, st.glow);
+            spawnSparks(f.x - f.facing * 12, f.y - 52, st.glow, 5, 7, 'flame');
+          }
+        } else {
+          f.vx *= 0.80;
+        }
+        if (f.stateFrame === 6) {
+          SFX.elemental('flame', true); match.shake = 7;
+          spawnWhipWave(f.skillData.startX !== undefined ? f.skillData.startX : (f.x - f.facing * 60), f.y - 54, f.x + f.facing * 98, f.y - 54, 18, st.accent, st.secondary, 20);
+          spawnLineSlash(f.x - f.facing * 56, f.y - 54, f.x + f.facing * 112, f.y - 54, st.glow, 14, 'flame');
+        }
+        if (f.stateFrame >= 4 && f.stateFrame <= 10 && !f.hasHit) {
+          if (Math.abs((f.x + f.facing * 42) - opp.x) < 92 && Math.abs(f.y - opp.y) < 92) {
+            f.hasHit = true;
+            applyHit(f, opp, {
+              damage: 15, spGain: 14, hitstun: 24, knockX: 10.5, knockY: -4.2,
+              guardDmg: 38, chip: 3, heavy: true, hitX: opp.x, hitY: opp.y - 56,
+              status: 'burn', callout: 'UNKNOWING FIRE!'
+            });
+          }
+        }
+        if (f.stateFrame >= f.stateDuration) f.state = 'idle';
+
       } else if (f.state === 'flame_rising') {
+        // Second Form: Rising Scorching Sun — upward slash rising in a near-perfect arc!
         if (f.stateFrame % 2 === 0 && f.stateFrame <= 16) {
           spawnSparks(f.x + f.facing * 26, f.y - 72, st.glow, 5, 6, 'flame');
-          if (f.stateFrame === 6) { spawnLineSlash(f.x + f.facing * 18, f.y, f.x + f.facing * 42, f.y - 160, st.glow, 14, 'flame'); SFX.elemental('flame', false); }
+        }
+        if (f.stateFrame === 5) {
+          SFX.elemental('flame', true);
+          spawnFlameArc(f.x + f.facing * 18, f.y - 44, 96, f.facing === 1 ? 0.75 : Math.PI - 0.75, f.facing === 1 ? -2.2 : Math.PI + 2.2, f.facing === 1);
         }
         if ((f.stateFrame === 5 || f.stateFrame === 11) && f.hitCounter < 2) {
-          if (Math.abs((f.x + f.facing * 32) - opp.x) < 78 && Math.abs((f.y - 68) - (opp.y - 54)) < 96) {
+          if (Math.abs((f.x + f.facing * 36) - opp.x) < 88 && Math.abs((f.y - 68) - (opp.y - 54)) < 104) {
             f.hitCounter++; const second = f.hitCounter === 2;
             applyHit(f, opp, {
-              damage: 9, spGain: 0, hitstun: 24, knockX: second ? 5.2 : 2.5, knockY: second ? -11.5 : -8.5,
-              guardDmg: 22, chip: 3, heavy: second, hitX: opp.x, hitY: opp.y - 62,
-              status: 'burn', callout: second ? 'BURNING!' : null
+              damage: second ? 8 : 7, spGain: second ? 8 : 7, hitstun: second ? 26 : 22,
+              knockX: second ? 4.8 : 2.2, knockY: second ? -11.2 : -8.5,
+              guardDmg: second ? 22 : 16, chip: second ? 3 : 2, heavy: second, hitX: opp.x, hitY: opp.y - 62,
+              status: 'burn', callout: second ? 'RISING SCORCHING SUN!' : null
             });
           }
         }
         if (f.stateFrame >= f.stateDuration) f.state = f.y < GROUND_Y - 1 ? 'jump' : 'idle';
 
-      } else if (f.state === 'flame_undulation') {
-        f.vx = 0;
-        if (f.stateFrame >= 4 && f.stateFrame <= 14) {
-          clearEnemyProjectiles(f.id, f.x, 125);
-          if (f.stateFrame % 4 === 0) { spawnWheel(f.x, f.y - 54, 'flame', 72); spawnSparks(f.x, f.y - 54, st.glow, 10, 7, 'flame'); }
-          if (!f.hasHit && Math.abs(f.x - opp.x) < 96 && Math.abs(f.y - opp.y) < 96) {
+      } else if (f.state === 'flame_blazing') {
+        // Third Form: Blazing Universe — heavy downward arcing slash from mid-air!
+        if (f.stateFrame >= 1 && f.stateFrame <= 5) {
+          f.vy *= 0.72;
+          if (f.stateFrame % 2 === 0) spawnSparks(f.x + f.facing * 12, f.y - 98, st.glow, 4, 5, 'flame');
+        }
+        if (f.stateFrame === 6) {
+          f.vy = Math.max(f.vy, 10.5);
+          SFX.elemental('flame', true); match.shake = 6;
+          spawnFlameArc(f.x + f.facing * 22, f.y - 48, 102, f.facing === 1 ? -2.15 : Math.PI + 2.15, f.facing === 1 ? 1.15 : Math.PI - 1.15, f.facing === -1);
+          spawnSparks(f.x + f.facing * 36, f.y - 42, st.glow, 12, 8, 'flame');
+        }
+        if (f.stateFrame >= 6 && f.stateFrame <= 15 && !f.hasHit) {
+          if (Math.abs((f.x + f.facing * 44) - opp.x) < 96 && Math.abs((f.y - 36) - (opp.y - 52)) < 108) {
             f.hasHit = true;
-            applyHit(f, opp, { damage: 9, spGain: 0, hitstun: 18, knockX: 8.5, knockY: -4.0, guardDmg: 20, chip: 2, heavy: false, hitX: opp.x, hitY: opp.y - 56, status: 'burn' });
+            applyHit(f, opp, {
+              damage: 16, spGain: 15, hitstun: 26, knockX: 6.8, knockY: -4.8,
+              guardDmg: 42, chip: 4, heavy: true, hitX: opp.x, hitY: opp.y - 54,
+              status: 'burn', callout: 'BLAZING UNIVERSE!'
+            });
           }
         }
-        if (f.stateFrame === 16) {
-          SFX.elemental('flame', true); match.shake = 8;
-          for (let g = 0; g < 3; g++) {
-            const gx = Math.max(LEFT_WALL + 24, Math.min(RIGHT_WALL - 24, f.x + f.facing * (95 + g * 88)));
-            hazards.push({ kind: 'flame_geyser', owner: f.id, styleId: 'flame', x: gx, y: GROUND_Y, w: 68, h: 178, warmup: 8 + g * 9, active: 14, frame: 0, hasHit: false, color: st.glow, accent: st.accent, secondary: st.secondary });
+        if (f.stateFrame >= 7 && !f.skillData.landed && f.y >= GROUND_Y - 1) {
+          f.skillData.landed = true; f.vx *= 0.4;
+          spawnRing(f.x + f.facing * 32, GROUND_Y - 6, st.glow, 88, 5);
+          spawnSparks(f.x + f.facing * 32, GROUND_Y - 10, st.glow, 16, 8, 'flame');
+          match.shake = Math.max(match.shake, 7);
+        }
+        if (f.stateFrame >= f.stateDuration) f.state = f.y < GROUND_Y - 1 ? 'jump' : 'idle';
+
+      } else if (f.state === 'flame_undulation') {
+        // Fourth Form: Flame Undulation — continuous circular flame deflection & defense!
+        f.vx *= 0.78;
+        if (f.stateFrame >= 3 && f.stateFrame <= 22) {
+          const deflected = clearEnemyProjectiles(f.id, f.x, 140);
+          if (deflected > 0) {
+            f.sp = Math.min(100, f.sp + Math.round(10 * deflected * st.spMult));
+            SFX.parry();
+            spawnRing(f.x, f.y - 54, st.secondary, 94, 5);
+            spawnText(f.x, f.y - 124, 'FLAME DEFLECT!', st.glow, 1.05);
           }
+          if (f.stateFrame % 5 === 3) {
+            spawnWheel(f.x, f.y - 54, 'flame', 76);
+            spawnSparks(f.x, f.y - 54, st.glow, 8, 6, 'flame');
+          }
+          if ((f.stateFrame === 8 || f.stateFrame === 16) && Math.abs(f.x - opp.x) < 92 && Math.abs(f.y - opp.y) < 96) {
+            applyHit(f, opp, {
+              damage: 6, spGain: 6, hitstun: 18, knockX: 7.5, knockY: -3.5,
+              guardDmg: 16, chip: 2, heavy: false, hitX: opp.x, hitY: opp.y - 56,
+              status: 'burn', callout: f.stateFrame === 8 ? 'FLAME UNDULATION!' : null
+            });
+          }
+        }
+        if (f.stateFrame >= f.stateDuration) f.state = 'idle';
+
+      } else if (f.state === 'flame_tiger') {
+        // Fifth Form: Flame Tiger — rapid series of slashes forming a roaring lunging tiger!
+        if (f.stateFrame >= 1 && f.stateFrame <= 14) {
+          f.vx = f.facing * 9.2 * slowFactor;
+          if (f.stateFrame === 4 || f.stateFrame === 8 || f.stateFrame === 12) {
+            const up = f.stateFrame === 8 ? -1 : 1;
+            SFX.swing(false);
+            spawnWhipWave(f.x - f.facing * 8, f.y - 52 + up * 22, f.x + f.facing * 104, f.y - 58 - up * 18, 22 * up, st.accent, st.glow, 16);
+            spawnLineSlash(f.x + f.facing * 10, f.y - 46 + up * 16, f.x + f.facing * 98, f.y - 62 - up * 16, st.glow, 9, 'flame');
+            spawnSparks(f.x + f.facing * 52, f.y - 56, st.glow, 8, 7, 'flame');
+          }
+          if ((f.stateFrame === 5 || f.stateFrame === 9 || f.stateFrame === 13) && Math.abs((f.x + f.facing * 52) - opp.x) < 98 && Math.abs(f.y - opp.y) < 96) {
+            applyHit(f, opp, {
+              damage: 4, spGain: 4, hitstun: 18, knockX: 2.2, knockY: -1.5,
+              guardDmg: 10, chip: 1, heavy: false, hitX: opp.x, hitY: opp.y - 56, status: 'burn'
+            });
+          }
+        } else {
+          f.vx *= 0.80;
+        }
+        if (f.stateFrame === 14) {
+          SFX.elemental('flame', true); match.shake = 9;
+          spawnRing(f.x + f.facing * 42, f.y - 58, st.accent, 84, 5);
+          projectiles.push({
+            kind: 'flame_tiger', owner: f.id, styleId: 'flame',
+            x: f.x + f.facing * 54, y: f.y - 58,
+            vx: f.facing * 14.5, vy: 0, facing: f.facing,
+            w: 112, h: 92, color: st.glow, accent: st.accent, secondary: st.secondary,
+            spGain: 8, hitstun: 26, knockX: 9.5, guardDmg: 36,
+            life: 24, maxLife: 24, age: 0, hitCooldown: 0, hitsLeft: 1
+          });
         }
         if (f.stateFrame >= f.stateDuration) f.state = 'idle';
 
@@ -3408,7 +3616,7 @@
     }
 
     function resolveBodyPush(a, b) {
-      const passStates = new Set(['thunder_flash', 'thunder_god', 'water_wheel', 'water_basin', 'water_flux', 'flame_rengoku', 'sun_rainbow', 'sun_thirteenth_dance', 'mist_shift', 'mist_oboro', 'insect_butterfly', 'insect_bee', 'insect_centipede', 'sound_string', 'love_wildclaw', 'love_catlegged', 'serpent_winding', 'serpent_coil', 'sun_hinokami', 'gyutaro_sibling', 'ko']);
+      const passStates = new Set(['thunder_flash', 'thunder_god', 'water_wheel', 'water_basin', 'water_flux', 'flame_unknowing', 'flame_rengoku', 'sun_rainbow', 'sun_thirteenth_dance', 'mist_shift', 'mist_oboro', 'insect_butterfly', 'insect_bee', 'insect_centipede', 'sound_string', 'love_wildclaw', 'love_catlegged', 'serpent_winding', 'serpent_coil', 'sun_hinokami', 'gyutaro_sibling', 'ko']);
       if (passStates.has(a.state) || passStates.has(b.state)) return;
       if (Math.abs(a.y - b.y) > 75) return;
       const dx = b.x - a.x; const dist = Math.abs(dx);
@@ -3494,6 +3702,9 @@
           if (Math.abs(pr.x - target.x) < 120 && target.state !== 'ko') {
             target.x = lerp(target.x, pr.x, 0.12);
           }
+        } else if (pr.kind === 'flame_tiger') {
+          pr.x += pr.vx;
+          if (pr.age % 2 === 0) spawnSparks(pr.x - pr.facing * 24, pr.y + (Math.random() - 0.5) * 44, pr.color, 4, 7, 'flame');
         } else {
           pr.x += pr.vx; pr.y += (pr.vy || 0);
           if ((pr.kind === 'moon_crescent' && pr.age % 3 === 0) || (pr.kind === 'mini_moon' && pr.age % 4 === 0)) spawnSparks(pr.x, pr.y, pr.color, pr.kind === 'mini_moon' ? 1 : 2, 3.5, 'moon');
@@ -3505,22 +3716,22 @@
           pr.hitCooldown = pr.kind === 'tornado' ? 8 : 9;
           const isFinal = pr.hitsLeft === 0;
           if (pr.kind === 'bomb_bead') { SFX.boom(); spawnExplosion(pr.x, pr.y, pr.color, pr.secondary, 84); }
-          const dmgMap = { hinokami_wave: 9, water_dragon: 7, giant_serpent: 5, moon_crescent: 4, mini_moon: 3, blood_sickle: 5, wind_claw: 6, tornado: 6, stone_flail: 11, bomb_bead: 10 };
-          const statusMap = { water: 'soaked', sun: 'burn', moon: 'bleed', sound: 'shock', serpent: 'poison', love: 'charm', gyutaro: 'poison' };
+          const dmgMap = { hinokami_wave: 9, water_dragon: 7, giant_serpent: 5, moon_crescent: 4, mini_moon: 3, blood_sickle: 5, wind_claw: 6, tornado: 6, stone_flail: 11, bomb_bead: 10, flame_tiger: 11 };
+          const statusMap = { water: 'soaked', sun: 'burn', flame: 'burn', moon: 'bleed', sound: 'shock', serpent: 'poison', love: 'charm', gyutaro: 'poison' };
           const isMiniMoon = pr.kind === 'mini_moon';
           applyHit(caster, target, {
             damage: pr.damage !== undefined ? pr.damage : (dmgMap[pr.kind] || 10),
             spGain: pr.spGain !== undefined ? pr.spGain : (isMiniMoon ? 2 : 0),
             hitstun: pr.hitstun !== undefined ? pr.hitstun : (isMiniMoon ? 10 : 18),
             knockX: pr.knockX !== undefined ? pr.knockX : (isMiniMoon ? 1.8 : (pr.kind === 'tornado' ? (isFinal ? 11.5 : 1.0) : (pr.kind === 'stone_flail' ? (pr.returning ? -6.5 : 8.5) : (isFinal ? 7.0 : 2.0)))),
-            knockY: isMiniMoon ? 0 : (pr.kind === 'tornado' ? -7.5 : (isFinal ? -5.0 : -1.5)),
+            knockY: isMiniMoon ? 0 : (pr.kind === 'tornado' ? -7.5 : (pr.kind === 'flame_tiger' ? -6.8 : (isFinal ? -5.0 : -1.5))),
             guardDmg: pr.guardDmg !== undefined ? pr.guardDmg : (isMiniMoon ? 5 : (pr.kind === 'stone_flail' ? 34 : 12)),
             chip: isMiniMoon ? 1 : 2,
             heavy: !isMiniMoon && (isFinal || pr.kind === 'stone_flail'),
             hitstop: isMiniMoon ? 1 : undefined,
             hitX: pr.x, hitY: pr.y,
             status: isMiniMoon ? null : (statusMap[pr.styleId] || null),
-            callout: isFinal && pr.kind === 'tornado' ? 'PRIMARY GALE SLASH!' : (isFinal && pr.kind === 'giant_serpent' ? 'SLITHERING SERPENT!' : null)
+            callout: isFinal && pr.kind === 'flame_tiger' ? 'FLAME TIGER!' : (isFinal && pr.kind === 'tornado' ? 'PRIMARY GALE SLASH!' : (isFinal && pr.kind === 'giant_serpent' ? 'SLITHERING SERPENT!' : null))
           });
         }
 
@@ -3761,8 +3972,33 @@
         target.lean = 0.02; target.crouch = 4; target.rArm = 0.22; target.rFore = -0.2; target.swordAng = 0.85; speed = 0.4;
       } else if (f.state === 'moon_moonbow' || f.state === 'stone_smash' || f.state === 'stone_justice') {
         target.lean = -0.14; target.rArm = -2.6; target.rFore = -0.2; target.swordAng = -1.55; speed = 0.5;
+      } else if (f.state === 'flame_unknowing') {
+        if (f.stateFrame < 5) { target.lean = 0.58; target.crouch = 20; target.lLeg = -0.78; target.rLeg = 0.74; target.rArm = -0.9; target.rFore = -0.2; target.swordAng = -2.85; }
+        else { target.lean = 0.62; target.crouch = 18; target.lLeg = -0.75; target.rLeg = 0.80; target.rArm = 1.4; target.rFore = 0.0; target.swordAng = 0.02; }
+        speed = 0.72;
       } else if (f.state === 'flame_rising') {
-        target.lean = 0.15; target.crouch = -8; target.rArm = -2.5; target.rFore = -0.15; target.swordAng = -1.4; target.rLeg = 0.6; target.rKnee = 0.9; speed = 0.6;
+        const p = f.stateFrame / f.stateDuration;
+        if (p < 0.25) { target.lean = 0.22; target.crouch = 14; target.rArm = 0.9; target.rFore = 0.3; target.swordAng = 1.1; }
+        else { target.lean = -0.05; target.crouch = -10; target.rArm = -2.4; target.rFore = -0.15; target.swordAng = -1.45; target.rLeg = 0.6; target.rKnee = 0.9; }
+        speed = 0.62;
+      } else if (f.state === 'flame_blazing') {
+        if (f.stateFrame < 6) { target.lean = -0.26; target.crouch = -8; target.rArm = -1.85; target.rFore = -0.6; target.swordAng = -2.35; target.lLeg = -0.5; target.rLeg = 0.45; }
+        else { target.lean = 0.58; target.crouch = 16; target.rArm = 1.35; target.rFore = 0.08; target.swordAng = 0.82; target.lLeg = -0.6; target.rLeg = 0.68; }
+        speed = 0.66;
+      } else if (f.state === 'flame_undulation') {
+        const spin = performance.now() * 0.024;
+        target.lean = 0.06; target.crouch = 10; target.lLeg = -0.45; target.rLeg = 0.45;
+        target.rArm = Math.sin(spin) * 1.4; target.rFore = -0.25; target.swordAng = spin;
+        target.lArm = -Math.sin(spin) * 0.8; speed = 0.82;
+      } else if (f.state === 'flame_tiger') {
+        if (f.stateFrame < 14) {
+          const swing = Math.floor(f.stateFrame / 4) % 2 === 0 ? 1 : -1;
+          target.lean = 0.42; target.crouch = 12; target.lLeg = -0.62; target.rLeg = 0.68;
+          target.rArm = 0.95 + swing * 0.45; target.rFore = -0.15; target.swordAng = swing * 0.55;
+        } else {
+          target.lean = 0.55; target.crouch = 14; target.rArm = 1.35; target.rFore = 0.0; target.swordAng = 0.08;
+        }
+        speed = 0.72;
       } else if (f.state === 'thunder_flash_charge') {
         target.lean = 0.68; target.crouch = 28; target.lLeg = -0.84; target.rLeg = 0.80; target.rArm = -0.5; target.rFore = 0.9; target.swordAng = -2.95; speed = 0.7;
       } else if (f.state === 'thunder_flash') {
@@ -4274,6 +4510,58 @@
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(20, -4, 3.5, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(28, 4); ctx.lineTo(34, 12); ctx.moveTo(22, 6); ctx.lineTo(27, 13); ctx.stroke();
+        } else if (pr.kind === 'flame_tiger') {
+          ctx.scale(pr.facing, 1);
+          const flick = Math.sin(pr.age * 0.8) * 4;
+          // Trailing flaming mane & roaring tiger body
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(-64, -8 + flick * 0.6);
+          ctx.quadraticCurveTo(-24, -44, 24, -30);
+          ctx.lineTo(54, -12);
+          ctx.lineTo(44, 14);
+          ctx.lineTo(52, 24);
+          ctx.quadraticCurveTo(8, 36, -58, 18 - flick * 0.5);
+          ctx.closePath();
+          ctx.fill();
+          // Inner blazing amber-orange body
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.moveTo(-46, -2);
+          ctx.quadraticCurveTo(-10, -32, 28, -20);
+          ctx.lineTo(48, -6);
+          ctx.lineTo(34, 8);
+          ctx.lineTo(46, 18);
+          ctx.quadraticCurveTo(4, 26, -42, 12);
+          ctx.closePath();
+          ctx.fill();
+          // Pointed fiery tiger ears
+          ctx.fillStyle = pr.accent;
+          ctx.beginPath();
+          ctx.moveTo(6, -26); ctx.lineTo(14, -44); ctx.lineTo(22, -24);
+          ctx.moveTo(22, -24); ctx.lineTo(32, -38); ctx.lineTo(36, -18);
+          ctx.closePath(); ctx.fill();
+          // Dark crimson tiger stripes
+          ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-28, -14); ctx.lineTo(-18, 10);
+          ctx.moveTo(-12, -20); ctx.lineTo(-2, 12);
+          ctx.moveTo(6, -20); ctx.lineTo(12, 4);
+          ctx.stroke();
+          // Fierce glowing eyes & roaring fangs
+          ctx.fillStyle = pr.secondary;
+          ctx.beginPath(); ctx.moveTo(22, -14); ctx.lineTo(35, -10); ctx.lineTo(26, -6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.moveTo(36, 4); ctx.lineTo(40, 11); ctx.lineTo(43, 4);
+          ctx.moveTo(35, 18); ctx.lineTo(39, 12); ctx.lineTo(42, 18);
+          ctx.closePath(); ctx.fill();
+          // Blazing front tiger claw slash streaks
+          ctx.strokeStyle = pr.secondary; ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(14, 20); ctx.quadraticCurveTo(38, 22, 58, 10);
+          ctx.moveTo(8, 28); ctx.quadraticCurveTo(36, 30, 54, 22);
+          ctx.stroke();
         }
         ctx.restore();
       }
@@ -4435,6 +4723,14 @@
           ctx.strokeStyle = s.color; ctx.lineWidth = 9.5 * a; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(s.x - len, s.y - len * 0.8); ctx.lineTo(s.x + len, s.y + len * 0.8); ctx.moveTo(s.x + len, s.y - len * 0.8); ctx.lineTo(s.x - len, s.y + len * 0.8); ctx.stroke();
           ctx.strokeStyle = s.secondary || '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.stroke();
+        } else if (s.kind === 'flame_arc') {
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 24 * a;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, s.startAng, s.endAng, s.ccw); ctx.stroke();
+          ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 13 * a;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, s.startAng, s.endAng, s.ccw); ctx.stroke();
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5 * a;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, s.startAng, s.endAng, s.ccw); ctx.stroke();
         }
         ctx.restore();
       }
@@ -4627,7 +4923,7 @@
 
         ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace'; ctx.textAlign = isLeft ? 'left' : 'right';
         ctx.fillStyle = (f.sp >= getFormCost(st, 's3') || f.state === 'thunder_flash_charge') ? '#fbbf24' : PAL.hudSub;
-        const c1 = getFormCost(st, 's1');
+        const c1 = st.forms.s1 ? getFormCost(st, 's1') : Infinity;
         const c2 = st.forms.s2 ? getFormCost(st, 's2') : Infinity;
         const c3 = getFormCost(st, 's3');
         const spStatus = f.state === 'thunder_flash_charge'
@@ -4645,7 +4941,9 @@
         if (isLeft) ctx.fillRect(spX, spY, fillW, spH); else ctx.fillRect(spX + spW - fillW, spY, fillW, spH);
 
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        const ticks = st.forms.s2 ? [c1 / 100, c2 / 100] : [c1 / 100];
+        const ticks = [];
+        if (st.forms.s1) ticks.push(c1 / 100);
+        if (st.forms.s2) ticks.push(c2 / 100);
         for (const mark of ticks) { const mx = isLeft ? spX + spW * mark : spX + spW * (1 - mark); ctx.fillRect(mx - 1, spY, 2, spH); }
       }
 
@@ -4721,11 +5019,17 @@
       document.getElementById('p1-style-label').textContent = gameMode === 'cpu' ? 'CPU 1' : 'P1';
       document.getElementById('p2-style-label').textContent = gameMode === '2p' ? 'P2' : (gameMode === 'train' ? 'Dummy' : (gameMode === 'cpu' ? 'CPU 2' : 'CPU'));
 
-      const c1 = getFormCost(s1, 's1');
+      const c1 = s1.forms.s1 ? getFormCost(s1, 's1') : null;
       const c2 = s1.forms.s2 ? getFormCost(s1, 's2') : null;
-      const c3 = getFormCost(s1, 's3');
-      document.getElementById('lbl-s1').textContent = s1.forms.s1.short;
-      document.getElementById('cost-s1').textContent = s1.forms.s1.costLabel ? '10+' : String(c1);
+      const c3 = s1.forms.s3 ? getFormCost(s1, 's3') : null;
+      const b1 = document.getElementById('btn-s1');
+      if (s1.forms.s1) {
+        b1.style.display = '';
+        document.getElementById('lbl-s1').textContent = s1.forms.s1.short;
+        document.getElementById('cost-s1').textContent = s1.forms.s1.costLabel ? '10+' : String(c1);
+      } else {
+        b1.style.display = 'none';
+      }
       const b2 = document.getElementById('btn-s2');
       if (s1.forms.s2) {
         b2.style.display = '';
@@ -4740,14 +5044,22 @@
       document.getElementById('modal-style-title').textContent = `${s1.name} (${s1.kanji}) — Unique Forms`;
       document.getElementById('modal-style-sub').textContent = `Passive: ${s1.passiveShort}`;
 
+      const cmdCards = (s1.commandArts || []).map(item => `
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--foreground)]">${item.short}</span>
+            <span class="font-mono font-bold text-[var(--warning)] shrink-0 text-[11px]">${item.cmd}</span>
+          </div>
+          <div class="text-xs font-semibold text-[var(--primary)]">${item.tag}</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${item.desc}</p>
+        </div>
+      `);
       const formItems = [
         { key: 's1', f: s1.forms.s1, cls: 'text-[var(--warning)]' },
         { key: 's2', f: s1.forms.s2, cls: 'text-[var(--primary)]' },
         { key: 's3', f: s1.forms.s3, cls: 'text-[var(--error)]' }
       ].filter(item => Boolean(item.f));
-      const grid = document.getElementById('modal-forms-grid');
-      grid.className = `grid grid-cols-1 ${formItems.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2.5`;
-      grid.innerHTML = formItems.map(item => `
+      const formCards = formItems.map(item => `
         <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-[var(--foreground)]">${item.f.short}</span>
@@ -4756,7 +5068,11 @@
           <div class="text-xs font-semibold text-[var(--primary)]">${item.f.tag}</div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">${item.f.desc}</p>
         </div>
-      `).join('');
+      `);
+      const allCards = [...cmdCards, ...formCards];
+      const grid = document.getElementById('modal-forms-grid');
+      grid.className = `grid grid-cols-1 ${allCards.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2.5`;
+      grid.innerHTML = allCards.join('');
 
       document.getElementById('modal-all-styles').innerHTML = STYLE_KEYS.map(k => {
         const st = BREATHING_STYLES[k];
@@ -4770,6 +5086,7 @@
       const m2 = document.getElementById('moves-p2-keys');
       const diffWrap = document.getElementById('diff-wrap');
       const s1 = BREATHING_STYLES[p1StyleId];
+      const s2Styles = BREATHING_STYLES[p2StyleId];
 
       diffWrap.style.display = (gameMode === '1p' || gameMode === 'cpu') ? 'flex' : 'none';
 
@@ -4780,18 +5097,47 @@
           : 'px-2.5 py-1 rounded-md font-semibold transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
       });
 
-      const s1Label = s1.id === 'thunder' ? `${s1.forms.s1.short} (Hold)` : s1.forms.s1.short;
-      const p1CostHint = s1.forms.s2
-        ? `${s1.forms.s1.costLabel || `${getFormCost(s1, 's1')}`}/${getFormCost(s1, 's2')}/${getFormCost(s1, 's3')} SP`
-        : `${s1.forms.s1.costLabel || `${getFormCost(s1, 's1')} SP`}/${getFormCost(s1, 's3')} SP`;
-      const s2Strip = s1.forms.s2 ? ` <span class="kbd">I</span> ${s1.forms.s2.short}` : '';
-      const p1FormKeys2P = s1.forms.s2 ? `<span class="kbd">R</span> / <span class="kbd">T</span> / <span class="kbd">Y</span>` : `<span class="kbd">R</span> / <span class="kbd">Y</span>`;
-      const p1FormKeys1P = s1.forms.s2 ? `<span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span>` : `<span class="kbd">U</span> / <span class="kbd">O</span>`;
-      const s2Styles = BREATHING_STYLES[p2StyleId];
-      const p2CostHint = s2Styles.forms.s2
-        ? `${s2Styles.forms.s1.costLabel || `${getFormCost(s2Styles, 's1')}`}/${getFormCost(s2Styles, 's2')}/${getFormCost(s2Styles, 's3')} SP`
-        : `${s2Styles.forms.s1.costLabel || `${getFormCost(s2Styles, 's1')} SP`}/${getFormCost(s2Styles, 's3')} SP`;
-      const p2FormKeys = s2Styles.forms.s2 ? `<span class="kbd">U</span> / <span class="kbd">I</span> / <span class="kbd">O</span> (or <span class="kbd">4</span>/<span class="kbd">5</span>/<span class="kbd">6</span>)` : `<span class="kbd">U</span> / <span class="kbd">O</span> (or <span class="kbd">4</span>/<span class="kbd">6</span>)`;
+      const buildCostHint = (st) => {
+        const parts = [];
+        if (st.forms.s1) parts.push(st.forms.s1.costLabel ? '10+' : String(getFormCost(st, 's1')));
+        if (st.forms.s2) parts.push(String(getFormCost(st, 's2')));
+        if (st.forms.s3) parts.push(String(getFormCost(st, 's3')));
+        return `${parts.join('/')} SP`;
+      };
+      const buildKeyList = (st, keys, sep = ' / ') => {
+        const active = [];
+        if (st.forms.s1) active.push(`<span class="kbd">${keys[0]}</span>`);
+        if (st.forms.s2) active.push(`<span class="kbd">${keys[1]}</span>`);
+        if (st.forms.s3) active.push(`<span class="kbd">${keys[2]}</span>`);
+        return active.join(sep);
+      };
+      const p1CostHint = buildCostHint(s1);
+      const p2CostHint = buildCostHint(s2Styles);
+      const p1FormKeys2P = buildKeyList(s1, ['R', 'T', 'Y']);
+      const p1FormKeys1P = buildKeyList(s1, ['U', 'I', 'O']);
+      const p2FormKeysShort = buildKeyList(s2Styles, ['U', 'I', 'O'], '');
+      const p2NumActive = [];
+      if (s2Styles.forms.s1) p2NumActive.push('<span class="kbd">4</span>');
+      if (s2Styles.forms.s2) p2NumActive.push('<span class="kbd">5</span>');
+      if (s2Styles.forms.s3) p2NumActive.push('<span class="kbd">6</span>');
+      const p2FormKeys = `${buildKeyList(s2Styles, ['U', 'I', 'O'])} (or ${p2NumActive.join('/')})`;
+
+      const p1StripForms = [];
+      if (s1.forms.s1) {
+        const lbl = s1.id === 'thunder' ? `${s1.forms.s1.short} (Hold)` : s1.forms.s1.short;
+        p1StripForms.push(`<span class="kbd">U</span> ${lbl}`);
+      }
+      if (s1.forms.s2) p1StripForms.push(`<span class="kbd">I</span> ${s1.forms.s2.short}`);
+      if (s1.forms.s3) p1StripForms.push(`<span class="kbd">O</span> ${s1.forms.s3.short}`);
+      const p1CmdHint = s1.commandArts
+        ? ' · <strong>Flame Arts (Heavy):</strong> Dash / Parry / Jump / Back / Parry+Fwd + <span class="kbd">K</span>'
+        : '';
+      const p1ModalCmd = s1.commandArts
+        ? `<div>Flame Arts: Dash / Parry / Jump / Back / Parry+Fwd + Heavy</div>`
+        : '';
+      const p2ModalCmd = s2Styles.commandArts
+        ? `<div>Flame Arts: Dash / Parry / Jump / Back / Parry+Fwd + Heavy</div>`
+        : '';
 
       if (gameMode === 'cpu') {
         strip.innerHTML = `
@@ -4806,11 +5152,11 @@
         strip.innerHTML = `
           <div class="flex flex-wrap items-center gap-1.5">
             <strong class="text-[var(--foreground)]">P1:</strong>
-            <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard <span class="kbd">Q</span> Dash <span class="kbd">F</span>/<span class="kbd">G</span> Slash ${p1FormKeys2P} Forms
+            <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard <span class="kbd">Q</span> Dash <span class="kbd">F</span>/<span class="kbd">G</span> Slash ${p1FormKeys2P} Forms${p1CmdHint.replace('<span class="kbd">K</span>', '<span class="kbd">G</span>')}
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <strong class="text-[var(--foreground)]">P2:</strong>
-            <span class="kbd">←</span><span class="kbd">→</span> Move <span class="kbd">↑</span> Jump <span class="kbd">↓</span> Guard <span class="kbd">/</span> Dash <span class="kbd">J</span>/<span class="kbd">K</span> Slash ${s2Styles.forms.s2 ? `<span class="kbd">U</span><span class="kbd">I</span><span class="kbd">O</span>` : `<span class="kbd">U</span><span class="kbd">O</span>`} Forms
+            <span class="kbd">←</span><span class="kbd">→</span> Move <span class="kbd">↑</span> Jump <span class="kbd">↓</span> Guard <span class="kbd">/</span> Dash <span class="kbd">J</span>/<span class="kbd">K</span> Slash ${p2FormKeysShort} Forms
           </div>`;
       } else {
         strip.innerHTML = `
@@ -4818,22 +5164,22 @@
             <span class="kbd">A</span><span class="kbd">D</span> Move <span class="kbd">W</span> Jump <span class="kbd">S</span> Guard / Parry <span class="kbd">Space</span> Dash
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="kbd">J</span> Light <span class="kbd">K</span> Heavy <span class="kbd">U</span> ${s1Label}${s2Strip} <span class="kbd">O</span> ${s1.forms.s3.short}
+            <span class="kbd">J</span> Light <span class="kbd">K</span> Heavy ${p1StripForms.join(' ')}${p1CmdHint}
           </div>`;
       }
 
       m1.innerHTML = gameMode === '2p'
         ? `<div>Move/Jump/Guard: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> · Dash: <span class="kbd">Q</span> / <span class="kbd">LShift</span></div>
            <div>Light / Heavy Slash: <span class="kbd">F</span> / <span class="kbd">G</span></div>
-           <div>Breathing Forms (${p1CostHint}): ${p1FormKeys2P}</div>`
+           ${p1ModalCmd}<div>Breathing Forms (${p1CostHint}): ${p1FormKeys2P}</div>`
         : `<div>Move/Jump/Guard: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> or Arrows · Dash: <span class="kbd">Space</span></div>
            <div>Light / Heavy Slash: <span class="kbd">J</span> / <span class="kbd">K</span> (or <span class="kbd">F</span> / <span class="kbd">G</span>)</div>
-           <div>Breathing Forms (${p1CostHint}): ${p1FormKeys1P}</div>`;
+           ${p1ModalCmd}<div>Breathing Forms (${p1CostHint}): ${p1FormKeys1P}</div>`;
 
       m2.innerHTML = `
         <div>Move/Jump/Guard: <span class="kbd">↑</span> <span class="kbd">←</span> <span class="kbd">↓</span> <span class="kbd">→</span> · Dash: <span class="kbd">RShift</span> / <span class="kbd">/</span></div>
         <div>Light / Heavy Slash: <span class="kbd">J</span> / <span class="kbd">K</span> (or Numpad <span class="kbd">1</span> / <span class="kbd">2</span>)</div>
-        <div>Breathing Forms (${p2CostHint}): ${p2FormKeys}</div>`;
+        ${p2ModalCmd}<div>Breathing Forms (${p2CostHint}): ${p2FormKeys}</div>`;
     }
 
     function toggleMoveList() {
