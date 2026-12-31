@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ink &amp; Steel — Stickman Sword Duel · All Hashira &amp; Moon Breathing</title>
-  <meta name="description" content="Ink &amp; Steel is a 1v1 stickman sword fighting game featuring 12 Demon Slayer Breathing Styles including Love Breathing (bending whip katana), Serpent Breathing (wavy Kris blade + Kaburamaru), Moon Breathing, Sun Breathing, and all Hashira styles." />
+  <title>Ink &amp; Steel — Stickman Sword Duel · All Hashira &amp; Upper Moon Arts</title>
+  <meta name="description" content="Ink &amp; Steel is a 1v1 stickman sword fighting game featuring 14 Demon Slayer Breathing &amp; Blood Demon Art Styles including Akaza (Upper Moon Three · Destructive Death), Gyutaro &amp; Daki, Moon Breathing, Sun Breathing, Love Breathing, Serpent Breathing, and all Hashira styles." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151b24'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='%23f43f5e'%3E%E2%9A%94%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -74,7 +74,7 @@
           <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-black text-sm tracking-tight shrink-0" aria-hidden="true">⚔</div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight text-[var(--foreground)]">Ink &amp; Steel</h1>
-            <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">13 Combat Styles &middot; Hashira &amp; Upper Moon Arts</p>
+            <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">14 Combat Styles &middot; Hashira &amp; Upper Moon Arts</p>
           </div>
         </div>
 
@@ -117,7 +117,8 @@
             <span id="p1-style-label" class="font-semibold text-[var(--foreground)]">P1</span>
             <select id="p1-style" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2 py-1 text-xs font-semibold outline-none">
               <optgroup label="Upper Moon Demons">
-                <option value="gyutaro" selected>Gyutaro &amp; Daki (上弦の陸 · Dual Sickles)</option>
+                <option value="akaza" selected>Akaza (上弦の参 · Destructive Death)</option>
+                <option value="gyutaro">Gyutaro &amp; Daki (上弦の陸 · Dual Sickles)</option>
                 <option value="moon">Moon Breathing (月の呼吸 · Kokushibo)</option>
               </optgroup>
               <optgroup label="Origin &amp; Hashira Styles">
@@ -148,6 +149,7 @@
             <span id="p2-style-label" class="font-semibold text-[var(--foreground)]">CPU</span>
             <select id="p2-style" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2 py-1 text-xs font-semibold outline-none">
               <optgroup label="Upper Moon Demons">
+                <option value="akaza">Akaza (上弦の参 · Destructive Death)</option>
                 <option value="gyutaro">Gyutaro &amp; Daki (上弦の陸 · Dual Sickles)</option>
                 <option value="moon">Moon Breathing (月の呼吸 · Kokushibo)</option>
               </optgroup>
@@ -155,12 +157,12 @@
                 <option value="sun">Sun Breathing (ヒノカミ神楽)</option>
                 <option value="water">Water Breathing (水の呼吸)</option>
                 <option value="thunder">Thunder Breathing (雷の呼吸)</option>
-                <option value="flame">Flame Breathing (炎の呼吸)</option>
+                <option value="flame" selected>Flame Breathing (炎の呼吸)</option>
                 <option value="love">Love Breathing (恋の呼吸 · Whip Sword)</option>
                 <option value="serpent">Serpent Breathing (蛇の呼吸 · Kris Blade)</option>
                 <option value="wind">Wind Breathing (風の呼吸)</option>
                 <option value="mist">Mist Breathing (霞の呼吸)</option>
-                <option value="sound" selected>Sound Breathing (音の呼吸)</option>
+                <option value="sound">Sound Breathing (音の呼吸)</option>
                 <option value="insect">Insect Breathing (蟲の呼吸)</option>
                 <option value="stone">Stone Breathing (岩の呼吸)</option>
               </optgroup>
@@ -181,7 +183,7 @@
             <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
               <div>
                 <h2 id="modal-style-title" class="text-sm sm:text-base font-bold text-[var(--foreground)]">Breathing Forms &amp; Effects</h2>
-                <p id="modal-style-sub" class="text-xs text-[var(--muted-foreground)]">10 Breathing Styles · 30 Unique Skills</p>
+                <p id="modal-style-sub" class="text-xs text-[var(--muted-foreground)]">14 Combat Styles · 44 Unique Skills</p>
               </div>
               <button id="close-moves" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Resume</button>
             </div>
@@ -191,7 +193,7 @@
 
             <!-- All 10 Breathing Styles Overview -->
             <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
-              <div class="font-bold text-[var(--foreground)]">All 13 Breathing &amp; Demon Art Styles</div>
+              <div class="font-bold text-[var(--foreground)]">All 14 Breathing &amp; Demon Art Styles</div>
               <div id="modal-all-styles" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[var(--muted-foreground)]"></div>
             </div>
 
@@ -253,6 +255,56 @@
     // 10 BREATHING STYLES CATALOG — 30 MECHANICALLY UNIQUE SKILLS!
     // =========================================================================
     const BREATHING_STYLES = {
+      akaza: {
+        id: 'akaza',
+        name: 'Akaza (Destructive Death)',
+        short: 'AKAZA',
+        kanji: '上弦の参',
+        passiveShort: 'Barehanded Soryu 4-Hit · Compass Needle · Demon Regen · Guard Crush',
+        accent: '#1d4ed8',
+        glow: '#38bdf8',
+        secondary: '#e0f2fe',
+        bladeCore: '#e0f2fe',
+        bladeEdge: '#2563eb',
+        trailRgb: '56, 189, 248',
+        bladeLen: 26,
+        reachMult: 0.96,
+        parryFrames: 13,
+        walkMult: 1.18,
+        atkSpeedMult: 1.25,
+        dashMult: 1.22,
+        dashInvuln: 11,
+        dmgMult: 1.06,
+        guardTakenMult: 0.92,
+        guardBreakMult: 1.24,
+        spMult: 1.10,
+        forms: {
+          s1: {
+            short: 'Air Type',
+            tag: '4-Punch Shockwave Volley · Compass Homing',
+            banner: 'DESTRUCTIVE DEATH · AIR TYPE',
+            subBanner: 'KŪSHIKI (AIR TYPE)',
+            callout: 'AIR TYPE!',
+            desc: 'Punches empty air 4 times to fire compressed ice-blue shockwave fists that crack guards and home in on Battle Spirit while Compass Needle is active.'
+          },
+          s2: {
+            short: 'Compass: Disorder',
+            tag: 'Compass Buff (+18% Dmg · +6 HP) + 5-Hit Flurry',
+            banner: 'TECHNIQUE DEVELOPMENT · COMPASS NEEDLE',
+            subBanner: 'DESTRUCTIVE DEATH: DISORDER',
+            callout: 'DISORDER!',
+            desc: 'Deploys the 12-point Compass Needle (+18% dmg, wider parry, +6 HP regen, clears projectiles) then lunges into a 5-hit shockwave punch flurry.'
+          },
+          s3: {
+            short: 'Blue Silver Afterglow',
+            tag: 'Omnidirectional Storm + Annihilation Blast',
+            banner: 'DESTRUCTIVE DEATH · FINAL FORM',
+            subBanner: 'BLUE SILVER CHAOTIC AFTERGLOW',
+            callout: 'CHAOTIC AFTERGLOW!',
+            desc: 'Ultimate! Expands Compass Needle across the dojo, bombarding the foe from every angle with blinding blue-silver shockwaves into an Annihilation Type blast!'
+          }
+        }
+      },
       gyutaro: {
         id: 'gyutaro',
         name: 'Gyutaro (Blood Demon Art)',
@@ -1078,6 +1130,11 @@
             noise(intense ? 0.22 : 0.14, 3600, 1.4, intense ? 0.28 : 0.22, 'bandpass', 780);
             tone(880, 1320, 0.16, 'sine', 0.14);
             tone(1320, 1760, 0.18, 'triangle', 0.12, 0.05);
+          } else if (styleId === 'akaza') {
+            // Concussive martial shockwave boom + compressed air punch + crystalline Compass chime
+            tone(intense ? 115 : 165, 32, intense ? 0.36 : 0.20, 'triangle', intense ? 0.34 : 0.24);
+            noise(intense ? 0.28 : 0.16, 1800, 1.3, intense ? 0.28 : 0.20, 'bandpass', 320);
+            tone(intense ? 1560 : 1280, intense ? 2340 : 1760, 0.22, 'sine', 0.12, 0.02);
           } else if (styleId === 'gyutaro') {
             // Sharp dual sickle metallic rip + demonic crimson pulse
             noise(intense ? 0.36 : 0.22, 2800, 1.5, intense ? 0.28 : 0.20, 'bandpass', 420);
@@ -1112,8 +1169,8 @@
     // =========================================================================
     let gameMode = '1p';
     let cpuDifficulty = 'samurai';
-    let p1StyleId = 'gyutaro';
-    let p2StyleId = 'sound';
+    let p1StyleId = 'akaza';
+    let p2StyleId = 'flame';
     let paused = false;
 
     const match = {
@@ -1260,11 +1317,14 @@
       const st = getStyle(f);
       const spd = st.atkSpeedMult || 1.0;
       const sunLight3 = st.id === 'sun' && moveName === 'light3';
-      const rawStartup = sunLight3 ? 5 : base.startup;
-      const rawActive = sunLight3 ? 5 : base.active;
-      const rawTotal = sunLight3 ? 21 : base.total;
-      const rawCancel = sunLight3 ? 10 : base.cancelWindow;
-      const nextCombo = sunLight3 ? 'light4' : base.nextCombo;
+      const akazaLight3 = st.id === 'akaza' && moveName === 'light3';
+      const akazaLight4 = st.id === 'akaza' && moveName === 'light4';
+      const akazaHeavy = st.id === 'akaza' && moveName === 'heavy';
+      const rawStartup = sunLight3 ? 5 : (akazaLight3 ? 5 : (akazaLight4 ? 6 : base.startup));
+      const rawActive = sunLight3 ? 5 : (akazaLight3 ? 5 : (akazaLight4 ? 6 : base.active));
+      const rawTotal = sunLight3 ? 21 : (akazaLight3 ? 21 : (akazaLight4 ? 26 : base.total));
+      const rawCancel = sunLight3 ? 10 : (akazaLight3 ? 10 : (akazaLight4 ? 99 : base.cancelWindow));
+      const nextCombo = sunLight3 ? 'light4' : (akazaLight3 ? 'light4' : (akazaLight4 ? null : base.nextCombo));
       const startup = spd === 1.0 ? rawStartup : Math.max(3, Math.round(rawStartup / spd));
       const active = spd === 1.0 ? rawActive : Math.max(3, Math.round(rawActive / spd));
       const total = spd === 1.0 ? rawTotal : Math.max(startup + active + 2, Math.round(rawTotal / spd));
@@ -1274,14 +1334,16 @@
       return {
         ...base,
         startup, active, total, cancelWindow, nextCombo,
-        damage: sunLight3 ? 7 : base.damage,
-        spGain: sunLight3 ? 8 : base.spGain,
-        hitstun: sunLight3 ? 16 : base.hitstun,
-        knockX: sunLight3 ? 3.8 : base.knockX,
-        knockY: sunLight3 ? -1.8 : base.knockY,
-        guardDmg: sunLight3 ? 13 : base.guardDmg,
-        heavy: sunLight3 ? false : base.heavy,
-        lunge: sunLight3 ? 3.2 : base.lunge
+        damage: sunLight3 ? 7 : (akazaLight3 ? 7 : (akazaLight4 ? 11 : base.damage)),
+        spGain: sunLight3 ? 8 : (akazaLight3 ? 8 : (akazaLight4 ? 12 : base.spGain)),
+        hitstun: sunLight3 ? 16 : (akazaLight3 ? 16 : (akazaLight4 ? 22 : base.hitstun)),
+        knockX: sunLight3 ? 3.8 : (akazaLight3 ? 3.6 : (akazaLight4 ? 8.6 : base.knockX)),
+        knockY: sunLight3 ? -1.8 : (akazaLight3 ? -2.4 : (akazaLight4 ? -4.8 : base.knockY)),
+        reach: akazaLight4 ? 104 : (akazaHeavy ? 106 : base.reach),
+        guardDmg: sunLight3 ? 13 : (akazaLight3 ? 14 : (akazaLight4 ? 24 : (akazaHeavy ? 42 : base.guardDmg))),
+        chip: akazaLight4 ? 2 : (akazaHeavy ? 3 : base.chip),
+        heavy: sunLight3 ? false : (akazaLight3 ? false : (akazaLight4 ? true : base.heavy)),
+        lunge: sunLight3 ? 3.2 : (akazaLight3 ? 4.0 : (akazaLight4 ? 4.8 : base.lunge))
       };
     }
 
@@ -1310,6 +1372,8 @@
         shockTimer: 0,    // Thunder/Sound: Shocked
         sunMarkTimer: st.id === 'sun' ? 240 : 0,  // Sun: Demon Slayer Mark (+20% dmg, always active)
         charmTimer: 0,    // Love: Charmed (-25% attack dmg)
+        akazaCompassTimer: 0, // Akaza: Compass Needle aura
+        regenCooldown: 0, // Akaza: Upper Moon demon regen delay
         skillData: {},
         spinAngle: 0,
         bladeTrail: [],
@@ -1342,15 +1406,16 @@
         else if (styleId === 'mist') kind = 'mist_puff';
         else if (styleId === 'stone') kind = 'rock';
         else if (styleId === 'love') kind = 'heart';
+        else if (styleId === 'akaza') kind = 'snowflake_shard';
         particles.push({
           x, y,
           vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd + rise,
           rot: Math.random() * Math.PI * 2,
           life: (kind === 'butterfly' || kind === 'mist_puff') ? (26 + Math.random() * 18) : (14 + Math.random() * 14),
           maxLife: (kind === 'butterfly' || kind === 'mist_puff') ? 44 : 28,
-          size: kind === 'mist_puff' ? (10 + Math.random() * 14) : (kind === 'butterfly' ? (5 + Math.random() * 3) : (2.2 + Math.random() * 3.5)),
+          size: kind === 'mist_puff' ? (10 + Math.random() * 14) : (kind === 'butterfly' ? (5 + Math.random() * 3) : (kind === 'snowflake_shard' ? (3.5 + Math.random() * 3.5) : (2.2 + Math.random() * 3.5))),
           color, kind,
-          gravity: (styleId === 'flame' || styleId === 'sun' || styleId === 'mist' || styleId === 'insect') ? -0.04 : (styleId === 'stone' ? 0.35 : 0.20)
+          gravity: styleId === 'akaza' ? 0.06 : ((styleId === 'flame' || styleId === 'sun' || styleId === 'mist' || styleId === 'insect') ? -0.04 : (styleId === 'stone' ? 0.35 : 0.20))
         });
       }
     }
@@ -1414,6 +1479,14 @@
 
     function spawnSerpentCoil(x, y, radius = 58) {
       slashEffects.push({ kind: 'serpent_coil', x, y, r: radius, rot: 0, life: 28, maxLife: 28 });
+    }
+
+    function spawnShockwaveCone(x, y, dir, scale = 1, color = '#38bdf8', secondary = '#e0f2fe') {
+      slashEffects.push({ kind: 'shockwave_cone', x, y, dir, scale, color, secondary, life: 16, maxLife: 16 });
+    }
+
+    function spawnCompassBurst(x, y, maxR = 155, life = 28, flat = true, color = '#38bdf8', accent = '#1d4ed8', secondary = '#e0f2fe') {
+      slashEffects.push({ kind: 'compass_burst', x, y, r: 20, maxR, rot: Math.random() * 0.6, flat, color, accent, secondary, life, maxLife: life });
     }
 
     function spawnText(x, y, text, color, scale = 1) {
@@ -1593,6 +1666,9 @@
         case 'serpent':
           f.state = 'serpent_winding'; f.stateDuration = 28; f.invuln = 12; f.vx = f.facing * 10.6;
           setSuperFreeze(f, 's1', 9, false); break;
+        case 'akaza':
+          f.state = 'akaza_air'; f.stateDuration = 32; f.vx = -f.facing * 1.6;
+          setSuperFreeze(f, 's1', 9, false); break;
         case 'gyutaro':
           f.state = 'gyutaro_sickles'; f.stateDuration = 28; f.vx = -f.facing * 2.4;
           setSuperFreeze(f, 's1', 9, false); break;
@@ -1641,6 +1717,10 @@
         case 'serpent':
           f.state = 'serpent_coil'; f.stateDuration = 38; f.invuln = 20; f.vx = 0;
           f.skillData = { targetX: opp.x, coiled: false };
+          setSuperFreeze(f, 's2', 13, false); break;
+        case 'akaza':
+          f.state = 'akaza_disorder'; f.stateDuration = 40; f.invuln = 14; f.superArmor = 28; f.vx = 0;
+          f.akazaCompassTimer = Math.max(f.akazaCompassTimer, 360);
           setSuperFreeze(f, 's2', 13, false); break;
         case 'gyutaro':
           f.state = 'gyutaro_rampage'; f.stateDuration = 36; f.invuln = 12; f.vx = 0;
@@ -1733,6 +1813,12 @@
           f.state = 'serpent_slither'; f.stateDuration = 46; f.invuln = 24; f.vx = 0;
           setSuperFreeze(f, 's3', 28, true);
           spawnSerpentCoil(f.x, f.y - 54, 72); break;
+        case 'akaza':
+          f.state = 'akaza_afterglow'; f.stateDuration = 76; f.invuln = 70; f.superArmor = 76; f.vx = 0;
+          f.akazaCompassTimer = Math.max(f.akazaCompassTimer, 420);
+          f.skillData = { locked: false, originX: opp.x, strikes: 0 };
+          setSuperFreeze(f, 's3', 28, true);
+          spawnCompassBurst(f.x, GROUND_Y - 2, 185, 32, true); break;
         case 'gyutaro':
           f.state = 'gyutaro_sibling'; f.stateDuration = 68; f.invuln = 66; f.vx = 0;
           f.skillData = {
@@ -1792,7 +1878,7 @@
       if (threatProj && Math.random() < cfg.react) {
         if (st.id === 'water' && f.sp >= 100 && Math.random() < 0.45) { inp.s3 = true; return inp; }
         if (st.id === 'flame' && Math.random() < 0.45) { if (dir > 0) inp.left = true; else inp.right = true; inp.heavy = true; return inp; }
-        if ((st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro') && st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < 0.42) { inp.s2 = true; return inp; }
+        if ((st.id === 'sound' || st.id === 'moon' || st.id === 'love' || st.id === 'gyutaro' || st.id === 'akaza') && st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < 0.42) { inp.s2 = true; return inp; }
         if (Math.abs(threatProj.x - f.x) < 120 && f.y >= GROUND_Y - 1 && Math.random() < 0.55) inp.jump = true;
         else inp.block = true;
         return inp;
@@ -1817,14 +1903,15 @@
       }
 
       if (f.ai.blockTimer > 0) { f.ai.blockTimer--; inp.block = true; return inp; }
-      const canChainLight = f.state === 'light1' || f.state === 'light2' || (st.id === 'sun' && (f.state === 'light3' || f.state === 'light4'));
-      if (canChainLight && f.stateFrame >= (st.id === 'sun' ? 3 : 5) && (dist < 105 || ((st.id === 'moon' || st.id === 'sun') && dist < 260)) && Math.random() < cfg.aggr) { inp.light = true; return inp; }
+      const canChainLight = f.state === 'light1' || f.state === 'light2' || ((st.id === 'sun' || st.id === 'akaza') && f.state === 'light3') || (st.id === 'sun' && f.state === 'light4');
+      if (canChainLight && f.stateFrame >= (st.id === 'sun' ? 3 : (st.id === 'akaza' ? 4 : 5)) && (dist < 105 || ((st.id === 'moon' || st.id === 'sun') && dist < 260)) && Math.random() < cfg.aggr) { inp.light = true; return inp; }
 
       if (canAct(f) && f.y >= GROUND_Y - 1) {
         if (st.forms.s3 && f.sp >= getFormCost(st, 's3') && opp.state !== 'knockdown' && Math.random() < cfg.superRate * 2.2) {
           if (st.id === 'water' && dist < 210) { inp.s3 = true; return inp; }
           if (st.id === 'sun' && dist < 270) { inp.s3 = true; return inp; }
-          if (st.id !== 'water' && st.id !== 'sun') { inp.s3 = true; return inp; }
+          if (st.id === 'akaza' && dist < 310) { inp.s3 = true; return inp; }
+          if (st.id !== 'water' && st.id !== 'sun' && st.id !== 'akaza') { inp.s3 = true; return inp; }
         }
         if (st.id === 'flame' && dist > 140 && dist < 310 && Math.random() < cfg.superRate * 1.4) {
           if (Math.random() < 0.55) { inp.dash = true; inp.heavy = true; return inp; }
@@ -1833,14 +1920,16 @@
         if (st.forms.s2 && f.sp >= getFormCost(st, 's2') && Math.random() < cfg.superRate * 1.55) {
           if (st.id === 'moon' && dist < 220) { inp.s2 = true; return inp; }
           if (st.id === 'insect' && dist < 270) { inp.s2 = true; return inp; }
-          if (st.id !== 'moon' && st.id !== 'insect' && dist > 80) { inp.s2 = true; return inp; }
+          if (st.id === 'akaza' && dist < 240) { inp.s2 = true; return inp; }
+          if (st.id !== 'moon' && st.id !== 'insect' && st.id !== 'akaza' && dist > 80) { inp.s2 = true; return inp; }
         }
         const s1Cost = getFormCost(st, 's1');
         const s1Rate = st.id === 'thunder' && f.sp < 25 ? cfg.superRate * 0.7 : cfg.superRate * 1.55;
         if (st.forms.s1 && f.sp >= s1Cost && Math.random() < s1Rate) {
           if ((st.id === 'sound' || st.id === 'mist') && dist < 155) { inp.s1 = true; return inp; }
           if (st.id === 'thunder' && dist > 70 && dist < 380) { inp.s1 = true; inp.s1Held = true; return inp; }
-          if (st.id !== 'sound' && st.id !== 'mist' && st.id !== 'thunder' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
+          if (st.id === 'akaza' && dist > 80 && dist < 460) { inp.s1 = true; return inp; }
+          if (st.id !== 'sound' && st.id !== 'mist' && st.id !== 'thunder' && st.id !== 'akaza' && dist > 80 && dist < 340) { inp.s1 = true; return inp; }
         }
       }
 
@@ -1923,7 +2012,8 @@
                            (attacker.x > defender.x && defender.facing === 1);
 
       if (!unblockable && defender.state === 'block' && facingAttack) {
-        if (defender.blockFrames <= stDef.parryFrames) {
+        const effParryFrames = stDef.parryFrames + (stDef.id === 'akaza' && defender.akazaCompassTimer > 0 ? 3 : 0);
+        if (defender.blockFrames <= effParryFrames) {
           defender.state = 'parry'; defender.stateFrame = 0; defender.stateDuration = 12;
           defender.sp = Math.min(100, defender.sp + Math.round(22 * stDef.spMult));
           defender.guard = Math.min(100, defender.guard + 22);
@@ -1933,7 +2023,15 @@
           SFX.parry();
           spawnSparks(hitX, hitY, '#fbbf24', 22, 9);
           spawnRing(hitX, hitY, '#fbbf24', 76, 5);
-          spawnText(defender.x, defender.y - 122, 'PERFECT PARRY!', '#fbbf24', 1.15);
+          if (stDef.id === 'akaza') {
+            defender.hp = Math.min(100, defender.hp + 4);
+            defender.hpTrail = Math.max(defender.hpTrail, defender.hp);
+            SFX.heal();
+            spawnCompassBurst(defender.x, GROUND_Y - 2, 96, 20, true);
+            spawnText(defender.x, defender.y - 122, 'COMPASS PARRY! +4 HP', '#38bdf8', 1.15);
+          } else {
+            spawnText(defender.x, defender.y - 122, 'PERFECT PARRY!', '#fbbf24', 1.15);
+          }
           return 'parried';
         }
 
@@ -1968,7 +2066,8 @@
       const markBoost = hasSunMark(attacker) ? 1.20 : 1.0;
       const charmNerf = attacker.charmTimer > 0 ? 0.75 : 1.0;
       const stoneHeavyBoost = (stAtt.id === 'stone' && heavy) ? 1.08 : 1.0;
-      const baseScaled = damage * stAtt.dmgMult * markBoost * charmNerf * stoneHeavyBoost;
+      const compassBoost = (stAtt.id === 'akaza' && attacker.akazaCompassTimer > 0) ? 1.18 : 1.0;
+      const baseScaled = damage * stAtt.dmgMult * markBoost * charmNerf * stoneHeavyBoost * compassBoost;
       let finalDmg = Math.max(1, Math.round(isCounter ? baseScaled * 1.2 : baseScaled));
 
       // Sound Breathing Passive: Musical Score Flashy Explosion every 3rd hit!
@@ -1990,6 +2089,7 @@
 
       defender.hp = Math.max(0, defender.hp - finalDmg);
       defender.hitFlash = 8;
+      defender.regenCooldown = 90;
       attacker.sp = Math.min(100, attacker.sp + Math.round(spGain * stAtt.spMult));
       defender.sp = Math.min(100, defender.sp + Math.round(spGain * 0.5 * stDef.spMult));
 
@@ -2002,7 +2102,12 @@
       match.shake = heavy ? 7 : 3;
       SFX.hit(heavy);
       spawnSparks(hitX, hitY, colorAtt, heavy ? 20 : 12, heavy ? 9 : 6.5, stAtt.id);
-      spawnLineSlash(hitX - 32, hitY - 24, hitX + 32, hitY + 24, colorAtt, heavy ? 7 : 4, stAtt.id);
+      if (stAtt.id === 'akaza') {
+        spawnRing(hitX, hitY, colorAtt, heavy ? 64 : 38, heavy ? 5 : 3);
+        spawnShockwaveCone(hitX, hitY, attacker.facing, heavy ? 1.05 : 0.7);
+      } else {
+        spawnLineSlash(hitX - 32, hitY - 24, hitX + 32, hitY + 24, colorAtt, heavy ? 7 : 4, stAtt.id);
+      }
 
       if (callout) spawnText(defender.x, defender.y - 126, callout, colorAtt, 1.12);
       else if (flashyBlast) spawnText(defender.x, defender.y - 126, 'FLASHY SCORE!', '#fbbf24', 1.1);
@@ -2117,6 +2222,19 @@
       if (f.charmTimer > 0) {
         f.charmTimer--;
         if (f.charmTimer % 9 === 0) particles.push({ x: f.x + (Math.random() - 0.5) * 34, y: f.y - 36 - Math.random() * 54, vx: (Math.random() - 0.5) * 0.7, vy: -1.4, rot: 0, life: 22, maxLife: 22, size: 5.5, color: '#f472b6', kind: 'heart', gravity: -0.03 });
+      }
+      if (f.akazaCompassTimer > 0) {
+        f.akazaCompassTimer--;
+        if (f.state !== 'ko' && f.akazaCompassTimer % 7 === 0) {
+          particles.push({ x: f.x + (Math.random() - 0.5) * 90, y: GROUND_Y - 4 - Math.random() * 14, vx: (Math.random() - 0.5) * 0.6, vy: -1.4 - Math.random() * 1.1, rot: Math.random() * Math.PI, life: 20, maxLife: 20, size: 3.5 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#38bdf8' : '#e0f2fe', kind: 'snowflake_shard', gravity: -0.02 });
+        }
+      }
+      if (f.regenCooldown > 0) f.regenCooldown--;
+      if (st.id === 'akaza' && match.phase === 'fight' && f.state !== 'ko' && f.state !== 'hitstun' && f.state !== 'knockdown' && f.hp > 0 && f.hp < 100 && f.regenCooldown <= 0) {
+        f.hp = Math.min(100, f.hp + (f.akazaCompassTimer > 0 ? 0.022 : 0.014));
+        if (f.stateFrame % 24 === 0) {
+          particles.push({ x: f.x + (Math.random() - 0.5) * 32, y: f.y - 24 - Math.random() * 58, vx: (Math.random() - 0.5) * 0.5, vy: -1.2, rot: Math.random() * Math.PI, life: 18, maxLife: 18, size: 3.2, color: '#f472b6', kind: 'spark', gravity: -0.03 });
+        }
       }
 
       if (f.hpTrail > f.hp) f.hpTrail = Math.max(f.hp, f.hpTrail - 0.65);
@@ -2246,6 +2364,15 @@
             spawnWheel(f.x + f.facing * 26, f.y - 56, 'sun', 68);
             spawnRing(f.x + f.facing * 26, f.y - 56, st.accent, 64, 4);
             spawnSparks(f.x + f.facing * 36, f.y - 56, st.glow, 18, 8.5, 'sun');
+          } else if (st.id === 'akaza' && f.state === 'light4') {
+            SFX.elemental('akaza', false);
+            spawnShockwaveCone(f.x + f.facing * 36, f.y - 56, f.facing, 1.25);
+            spawnRing(f.x + f.facing * 52, f.y - 56, st.glow, 58, 4);
+            spawnSparks(f.x + f.facing * 48, f.y - 56, st.glow, 14, 8, 'akaza');
+          } else if (st.id === 'akaza' && f.state === 'heavy') {
+            SFX.elemental('akaza', false);
+            spawnRing(f.x + f.facing * 44, GROUND_Y - 8, st.glow, 78, 4.5);
+            spawnSparks(f.x + f.facing * 44, GROUND_Y - 14, st.glow, 14, 8, 'akaza');
           }
           f.vx = f.facing * mv.lunge * st.walkMult * slowFactor;
           if (st.id === 'moon') {
@@ -2285,7 +2412,7 @@
           }
         }
         else if (f.state !== 'air_slash') f.vx *= 0.82;
-        if (f.comboBuffer && mv.nextCombo && f.stateFrame >= mv.cancelWindow && (f.hasHit || st.id === 'moon' || st.id === 'sun')) {
+        if (f.comboBuffer && mv.nextCombo && f.stateFrame >= mv.cancelWindow && (f.hasHit || st.id === 'moon' || st.id === 'sun' || st.id === 'akaza')) {
           faceOpponent(f, opp); startMove(f, mv.nextCombo);
         } else if (f.stateFrame >= f.stateDuration) f.state = f.y < GROUND_Y - 1 ? 'jump' : 'idle';
 
@@ -3194,6 +3321,179 @@
         if (f.stateFrame >= f.stateDuration) f.state = 'idle';
         updateScarf(f); return;
 
+      // ===================== AKAZA (UPPER MOON THREE — DESTRUCTIVE DEATH) =====================
+      } else if (f.state === 'akaza_air') {
+        // Air Type (Kūshiki): 4 compressed ice-blue shockwave punches that home while Compass Needle is active!
+        f.vx *= 0.84;
+        if (f.stateFrame === 5 || f.stateFrame === 10 || f.stateFrame === 15 || f.stateFrame === 20) {
+          const idx = (f.stateFrame - 5) / 5;
+          const isLast = idx === 3;
+          const yOffs = [-14, 8, -22, -4];
+          const sy = f.y - 56 + yOffs[idx];
+          faceOpponent(f, opp);
+          SFX.elemental('akaza', isLast);
+          spawnShockwaveCone(f.x + f.facing * 32, sy, f.facing, isLast ? 1.2 : 0.85, st.glow, st.secondary);
+          spawnSparks(f.x + f.facing * 38, sy, st.glow, isLast ? 14 : 8, isLast ? 8 : 6, 'akaza');
+          projectiles.push({
+            kind: 'akaza_air', owner: f.id, styleId: 'akaza',
+            x: f.x + f.facing * 42, y: sy,
+            vx: f.facing * (isLast ? 16.5 : 14.5), vy: 0, facing: f.facing,
+            w: isLast ? 48 : 36, h: isLast ? 48 : 36,
+            color: st.glow, accent: st.accent, secondary: st.secondary,
+            damage: isLast ? 6 : 4, spGain: 0, hitstun: isLast ? 22 : 16,
+            knockX: isLast ? 7.5 : 2.8, knockY: isLast ? -4.8 : -1.0,
+            guardDmg: isLast ? 16 : 9,
+            homing: f.akazaCompassTimer > 0, isFinalShot: isLast,
+            status: isLast ? 'shock' : null, callout: isLast ? 'AIR TYPE!' : null,
+            life: 48, age: 0, hitCooldown: 0, hitsLeft: 1
+          });
+        }
+        if (f.stateFrame >= f.stateDuration) f.state = 'idle';
+
+      } else if (f.state === 'akaza_disorder') {
+        // Technique Development: Compass Needle -> Destructive Death: Disorder (5-hit shockwave punch flurry!)
+        if (f.stateFrame === 3) {
+          clearEnemyProjectiles(f.id, f.x, 185);
+          f.hp = Math.min(100, f.hp + 6);
+          f.hpTrail = Math.max(f.hpTrail, f.hp);
+          SFX.elemental('akaza', true); SFX.heal(); match.shake = 7;
+          spawnCompassBurst(f.x, GROUND_Y - 2, 165, 30, true);
+          spawnText(f.x, f.y - 126, 'COMPASS NEEDLE! +6 HP', '#38bdf8', 1.1);
+          spawnSparks(f.x, GROUND_Y - 12, st.glow, 22, 9, 'akaza');
+        }
+        if (f.stateFrame >= 7 && f.stateFrame <= 13) {
+          faceOpponent(f, opp);
+          const distX = Math.abs(opp.x - f.x);
+          f.vx = distX > 58 ? f.facing * Math.min(16.5, distX * 0.24) : f.facing * 2.0;
+          if (f.stateFrame % 2 === 0) addAfterimage(f, st.glow);
+        } else if (f.stateFrame >= 14 && f.stateFrame <= 32) {
+          f.vx *= 0.72;
+          if (f.stateFrame === 14 || f.stateFrame === 18 || f.stateFrame === 22 || f.stateFrame === 26 || f.stateFrame === 30) {
+            const hitIdx = (f.stateFrame - 14) / 4;
+            const last = hitIdx === 4;
+            const punchY = f.y - 54 + (hitIdx % 2 === 0 ? -10 : 8);
+            SFX.elemental('akaza', last);
+            spawnShockwaveCone(f.x + f.facing * 42, punchY, f.facing, last ? 1.35 : 0.9, st.glow, st.secondary);
+            spawnRing(f.x + f.facing * 56, punchY, st.glow, last ? 76 : 44, last ? 5 : 3);
+            spawnSparks(f.x + f.facing * 56, punchY, st.secondary, last ? 18 : 9, last ? 9 : 6, 'akaza');
+            if (Math.abs((f.x + f.facing * 56) - opp.x) < 104 && Math.abs(f.y - opp.y) < 108) {
+              applyHit(f, opp, {
+                damage: last ? 7 : 3, spGain: 0, hitstun: last ? 26 : 16,
+                knockX: last ? 10.5 : 1.4, knockY: last ? -6.8 : -1.2,
+                guardDmg: last ? 22 : 9, chip: last ? 3 : 1, heavy: last,
+                hitX: opp.x, hitY: opp.y - 56,
+                status: last ? 'shock' : null, callout: last ? 'DISORDER!' : null
+              });
+            }
+          }
+        } else {
+          f.vx *= 0.8;
+        }
+        if (f.stateFrame >= f.stateDuration) f.state = 'idle';
+
+      } else if (f.state === 'akaza_afterglow') {
+        // Final Form: Blue Silver Chaotic Afterglow -> Annihilation Type finisher!
+        if (f.stateFrame === 4) {
+          clearEnemyProjectiles(f.id, f.x, 380);
+          SFX.elemental('akaza', true); match.shake = 8;
+          spawnCompassBurst(f.x, GROUND_Y - 2, 280, 42, true);
+          spawnText(f.x, f.y - 128, 'FINAL FORM: AFTERGLOW!', '#e0f2fe', 1.18);
+        }
+        if (f.stateFrame >= 6 && f.stateFrame <= 15) {
+          if (!f.skillData.locked) {
+            faceOpponent(f, opp);
+            f.vx = f.facing * 20.0;
+            if (f.stateFrame % 2 === 0) addAfterimage(f, st.glow);
+            if (Math.abs(f.x - opp.x) < 120 && Math.abs(f.y - opp.y) < 120 && opp.state !== 'ko') {
+              f.skillData.locked = true;
+              f.skillData.originX = Math.max(LEFT_WALL + 76, Math.min(RIGHT_WALL - 76, opp.x));
+              f.vx = 0;
+              opp.x = f.skillData.originX; opp.y = GROUND_Y - 36; opp.vx = 0; opp.vy = 0;
+              opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 60;
+              spawnCompassBurst(f.skillData.originX, GROUND_Y - 2, 230, 50, true);
+              SFX.hit(true); match.shake = 9;
+            }
+          } else {
+            f.vx = 0;
+            if (opp.state !== 'ko') {
+              opp.x = f.skillData.originX; opp.y = GROUND_Y - 36; opp.vx = 0; opp.vy = 0;
+              opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 60;
+            }
+          }
+        }
+        if (f.stateFrame === 16 && !f.skillData.locked) {
+          if (Math.abs(f.x - opp.x) < 280 && opp.state !== 'ko') {
+            f.skillData.locked = true;
+            f.skillData.originX = Math.max(LEFT_WALL + 76, Math.min(RIGHT_WALL - 76, opp.x));
+            opp.x = f.skillData.originX; opp.y = GROUND_Y - 36; opp.vx = 0; opp.vy = 0;
+            opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 60;
+            spawnCompassBurst(f.skillData.originX, GROUND_Y - 2, 230, 50, true);
+          } else {
+            f.skillData.originX = Math.max(LEFT_WALL + 80, Math.min(RIGHT_WALL - 80, f.x + f.facing * 150));
+          }
+        }
+        if (f.stateFrame >= 16 && f.stateFrame <= 61) {
+          f.vx = 0; f.vy = 0;
+          const ox = f.skillData.originX;
+          if (f.stateFrame <= 52 && f.skillData.locked && opp.state !== 'ko') {
+            opp.x = ox; opp.y = GROUND_Y - 36; opp.vx = 0; opp.vy = 0;
+            opp.state = 'hitstun'; opp.stateFrame = 0; opp.stateDuration = 35;
+          }
+          if (f.stateFrame >= 16 && f.stateFrame <= 44 && (f.stateFrame - 16) % 4 === 0) {
+            const idx = f.skillData.strikes++;
+            const ang = idx * 2.39996;
+            const bx = Math.max(LEFT_WALL + 22, Math.min(RIGHT_WALL - 22, ox + Math.cos(ang) * 96));
+            const by = Math.min(GROUND_Y, Math.max(GROUND_Y - 120, GROUND_Y - 46 + Math.sin(ang) * 70));
+            f.x = bx; f.y = by;
+            f.facing = ox >= f.x ? 1 : -1;
+            snapScarf(f);
+            addAfterimage(f, idx % 2 === 0 ? st.glow : st.secondary);
+            spawnLineSlash(bx, by - 46, ox + (ox - bx) * 0.45, (GROUND_Y - 46) + ((GROUND_Y - 46) - (by - 46)) * 0.45, idx % 2 === 0 ? st.glow : st.secondary, 8, 'akaza');
+            spawnRing(ox, GROUND_Y - 48, st.glow, 62 + (idx % 3) * 18, 4);
+            spawnShockwaveCone(bx + f.facing * 24, by - 46, f.facing, 1.0, st.glow, st.secondary);
+            spawnSparks(ox, GROUND_Y - 48, st.secondary, 10, 9, 'akaza');
+            SFX.hit(false);
+            if (idx % 3 === 0) SFX.elemental('akaza', false);
+            match.shake = 6;
+            if (opp.state !== 'ko' && (f.skillData.locked || Math.abs(opp.x - ox) < 130)) {
+              opp.hp = Math.max(1, opp.hp - 3);
+              opp.hitFlash = 4;
+              opp.regenCooldown = 90;
+              f.comboCount++; f.comboTimer = 80;
+            }
+          }
+          if (f.stateFrame === 56) {
+            f.x = Math.max(LEFT_WALL + 24, Math.min(RIGHT_WALL - 24, ox - f.facing * 54));
+            f.y = GROUND_Y;
+            faceOpponent(f, opp);
+            snapScarf(f);
+            spawnSparks(f.x + f.facing * 22, f.y - 54, st.glow, 18, 8, 'akaza');
+          }
+          if (f.stateFrame >= 56 && f.stateFrame <= 61 && f.stateFrame % 2 === 0) {
+            spawnSparks(f.x + f.facing * 24, f.y - 54, st.secondary, 6, 5, 'akaza');
+          }
+          updateScarf(f);
+          return;
+        }
+        if (f.stateFrame === 62) {
+          const ox = f.skillData.originX;
+          f.y = GROUND_Y; f.vy = 0; f.vx = 0;
+          SFX.elemental('akaza', true); SFX.boom();
+          match.hitstop = 15; match.shake = 16;
+          spawnCompassBurst(ox, GROUND_Y - 54, 185, 28, false, '#38bdf8', '#1d4ed8', '#ffffff');
+          spawnExplosion(ox, GROUND_Y - 54, '#38bdf8', '#e0f2fe', 155);
+          spawnRing(ox, GROUND_Y - 54, '#ffffff', 180, 8);
+          spawnSparks(ox, GROUND_Y - 54, '#e0f2fe', 42, 13, 'akaza');
+          if (opp.state !== 'ko' && (f.skillData.locked || Math.abs(opp.x - ox) < 150)) {
+            applyHit(f, opp, {
+              damage: 16, spGain: 0, hitstun: 40, knockX: 14.0, knockY: -10.5, guardDmg: 100, chip: 12,
+              heavy: true, hitX: opp.x, hitY: opp.y - 54, unblockable: true, ignoreInvuln: true,
+              status: 'shock', callout: 'ANNIHILATION TYPE!'
+            });
+          }
+        }
+        if (f.stateFrame >= f.stateDuration) { f.y = GROUND_Y; f.vy = 0; faceOpponent(f, opp); f.state = 'idle'; }
+
       // ===================== GYUTARO & DAKI (UPPER MOON SIX) =====================
       } else if (f.state === 'gyutaro_sickles') {
         // Flying Blood Sickles — 4 curving homing blood-red sickle arcs from both hands!
@@ -3616,7 +3916,7 @@
     }
 
     function resolveBodyPush(a, b) {
-      const passStates = new Set(['thunder_flash', 'thunder_god', 'water_wheel', 'water_basin', 'water_flux', 'flame_unknowing', 'flame_rengoku', 'sun_rainbow', 'sun_thirteenth_dance', 'mist_shift', 'mist_oboro', 'insect_butterfly', 'insect_bee', 'insect_centipede', 'sound_string', 'love_wildclaw', 'love_catlegged', 'serpent_winding', 'serpent_coil', 'sun_hinokami', 'gyutaro_sibling', 'ko']);
+      const passStates = new Set(['thunder_flash', 'thunder_god', 'water_wheel', 'water_basin', 'water_flux', 'flame_unknowing', 'flame_rengoku', 'sun_rainbow', 'sun_thirteenth_dance', 'mist_shift', 'mist_oboro', 'insect_butterfly', 'insect_bee', 'insect_centipede', 'sound_string', 'love_wildclaw', 'love_catlegged', 'serpent_winding', 'serpent_coil', 'sun_hinokami', 'gyutaro_sibling', 'akaza_disorder', 'akaza_afterglow', 'ko']);
       if (passStates.has(a.state) || passStates.has(b.state)) return;
       if (Math.abs(a.y - b.y) > 75) return;
       const dx = b.x - a.x; const dist = Math.abs(dx);
@@ -3639,7 +3939,7 @@
         match.hitstop = 10; match.shake = 7;
         const cx = (p1.x + p2.x) * 0.5; const cy = Math.min(p1.y, p2.y) - 62;
         SFX.clash(); spawnSparks(cx, cy, '#fef08a', 26, 10); spawnRing(cx, cy, '#fef08a', 82, 5);
-        spawnText(cx, cy - 44, 'SWORD CLASH!', '#fef08a', 1.2);
+        spawnText(cx, cy - 44, (p1.styleId === 'akaza' || p2.styleId === 'akaza') ? 'IMPACT CLASH!' : 'SWORD CLASH!', '#fef08a', 1.2);
         return;
       }
 
@@ -3702,6 +4002,13 @@
           if (Math.abs(pr.x - target.x) < 120 && target.state !== 'ko') {
             target.x = lerp(target.x, pr.x, 0.12);
           }
+        } else if (pr.kind === 'akaza_air') {
+          if (pr.homing) {
+            const desiredY = target.y - 56;
+            pr.vy = lerp(pr.vy, Math.max(-4.5, Math.min(4.5, (desiredY - pr.y) * 0.08)), 0.16);
+          }
+          pr.x += pr.vx; pr.y += pr.vy;
+          if (pr.age % 3 === 0) spawnSparks(pr.x - pr.facing * 10, pr.y, pr.color, 2, 4, 'akaza');
         } else if (pr.kind === 'flame_tiger') {
           pr.x += pr.vx;
           if (pr.age % 2 === 0) spawnSparks(pr.x - pr.facing * 24, pr.y + (Math.random() - 0.5) * 44, pr.color, 4, 7, 'flame');
@@ -3716,7 +4023,7 @@
           pr.hitCooldown = pr.kind === 'tornado' ? 8 : 9;
           const isFinal = pr.hitsLeft === 0;
           if (pr.kind === 'bomb_bead') { SFX.boom(); spawnExplosion(pr.x, pr.y, pr.color, pr.secondary, 84); }
-          const dmgMap = { hinokami_wave: 9, water_dragon: 7, giant_serpent: 5, moon_crescent: 4, mini_moon: 3, blood_sickle: 5, wind_claw: 6, tornado: 6, stone_flail: 11, bomb_bead: 10, flame_tiger: 11 };
+          const dmgMap = { hinokami_wave: 9, water_dragon: 7, giant_serpent: 5, moon_crescent: 4, mini_moon: 3, blood_sickle: 5, wind_claw: 6, tornado: 6, stone_flail: 11, bomb_bead: 10, flame_tiger: 11, akaza_air: 4 };
           const statusMap = { water: 'soaked', sun: 'burn', flame: 'burn', moon: 'bleed', sound: 'shock', serpent: 'poison', love: 'charm', gyutaro: 'poison' };
           const isMiniMoon = pr.kind === 'mini_moon';
           applyHit(caster, target, {
@@ -3724,14 +4031,14 @@
             spGain: pr.spGain !== undefined ? pr.spGain : (isMiniMoon ? 2 : 0),
             hitstun: pr.hitstun !== undefined ? pr.hitstun : (isMiniMoon ? 10 : 18),
             knockX: pr.knockX !== undefined ? pr.knockX : (isMiniMoon ? 1.8 : (pr.kind === 'tornado' ? (isFinal ? 11.5 : 1.0) : (pr.kind === 'stone_flail' ? (pr.returning ? -6.5 : 8.5) : (isFinal ? 7.0 : 2.0)))),
-            knockY: isMiniMoon ? 0 : (pr.kind === 'tornado' ? -7.5 : (pr.kind === 'flame_tiger' ? -6.8 : (isFinal ? -5.0 : -1.5))),
+            knockY: pr.knockY !== undefined ? pr.knockY : (isMiniMoon ? 0 : (pr.kind === 'tornado' ? -7.5 : (pr.kind === 'flame_tiger' ? -6.8 : (isFinal ? -5.0 : -1.5)))),
             guardDmg: pr.guardDmg !== undefined ? pr.guardDmg : (isMiniMoon ? 5 : (pr.kind === 'stone_flail' ? 34 : 12)),
             chip: isMiniMoon ? 1 : 2,
-            heavy: !isMiniMoon && (isFinal || pr.kind === 'stone_flail'),
+            heavy: !isMiniMoon && (pr.kind === 'akaza_air' ? Boolean(pr.isFinalShot) : (isFinal || pr.kind === 'stone_flail')),
             hitstop: isMiniMoon ? 1 : undefined,
             hitX: pr.x, hitY: pr.y,
-            status: isMiniMoon ? null : (statusMap[pr.styleId] || null),
-            callout: isFinal && pr.kind === 'flame_tiger' ? 'FLAME TIGER!' : (isFinal && pr.kind === 'tornado' ? 'PRIMARY GALE SLASH!' : (isFinal && pr.kind === 'giant_serpent' ? 'SLITHERING SERPENT!' : null))
+            status: pr.status !== undefined ? pr.status : (isMiniMoon ? null : (statusMap[pr.styleId] || null)),
+            callout: pr.callout !== undefined ? pr.callout : (isFinal && pr.kind === 'flame_tiger' ? 'FLAME TIGER!' : (isFinal && pr.kind === 'tornado' ? 'PRIMARY GALE SLASH!' : (isFinal && pr.kind === 'giant_serpent' ? 'SLITHERING SERPENT!' : null)))
           });
         }
 
@@ -3825,6 +4132,7 @@
         s.life--;
         if (s.kind === 'ring' || s.kind === 'explosion') s.r += (s.maxR - s.r) * 0.25;
         if (s.kind === 'wheel') { s.rot += 0.34; s.r += 0.9; }
+        if (s.kind === 'compass_burst') { s.r += (s.maxR - s.r) * 0.22; s.rot += 0.04; }
         if (s.life <= 0) slashEffects.splice(i, 1);
       }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
@@ -4013,6 +4321,87 @@
         target.lean = 0.52; target.crouch = 12; target.lLeg = -0.68; target.rLeg = 0.70; target.rArm = 1.3; target.rFore = -0.05; target.swordAng = 0.05; speed = 0.6;
       }
 
+      // Akaza barehanded Soryu martial arts poses
+      if (f.styleId === 'akaza') {
+        if (f.state === 'idle') {
+          target.lean = 0.14; target.crouch = 8 + Math.sin(t + f.id) * 2.5;
+          target.lArm = 0.72; target.lFore = -1.15; target.rArm = -0.35; target.rFore = -1.25;
+          target.lLeg = -0.42; target.rLeg = 0.44;
+        } else if (f.state === 'walk') {
+          target.lArm = 0.72; target.lFore = -1.15; target.rArm = -0.35; target.rFore = -1.25;
+        } else if (f.state === 'block' || f.state === 'parry') {
+          target.lean = -0.06; target.crouch = 14;
+          target.lArm = 0.85; target.lFore = -1.55; target.rArm = 0.92; target.rFore = -1.65;
+          target.lLeg = -0.46; target.rLeg = 0.46; speed = 0.5;
+        } else if (f.state === 'light1') {
+          const p = f.stateFrame / f.stateDuration;
+          if (p < 0.25) { target.lean = -0.10; target.lArm = -0.3; target.lFore = -1.3; target.rArm = -0.4; target.rFore = -1.3; }
+          else if (p < 0.70) { target.lean = 0.34; target.lArm = 1.48; target.lFore = 0.05; target.rArm = -0.45; target.rFore = -1.35; }
+          else { target.lean = 0.18; target.lArm = 0.85; target.lFore = -0.9; }
+          target.lLeg = -0.46; target.rLeg = 0.50; speed = 0.68;
+        } else if (f.state === 'light2') {
+          const p = f.stateFrame / f.stateDuration;
+          if (p < 0.25) { target.lean = 0.24; target.crouch = 14; target.rArm = 0.55; target.rFore = -0.6; target.lArm = -0.2; }
+          else { target.lean = -0.12; target.crouch = -2; target.rArm = -0.95; target.rFore = -0.55; target.lArm = -0.5; target.lFore = -1.1; }
+          target.lLeg = -0.48; target.rLeg = 0.48; speed = 0.68;
+        } else if (f.state === 'light3') {
+          const p = f.stateFrame / f.stateDuration;
+          if (p < 0.25) { target.lean = 0.12; target.crouch = 8; target.rLeg = 0.5; target.rKnee = 1.1; }
+          else { target.lean = -0.32; target.crouch = -4; target.rLeg = 1.48; target.rKnee = -0.15; target.lLeg = -0.22; target.lKnee = 0.2; target.lArm = -0.65; target.rArm = 0.55; }
+          speed = 0.68;
+        } else if (f.state === 'light4') {
+          const p = f.stateFrame / f.stateDuration;
+          if (p < 0.28) { target.lean = -0.26; target.crouch = 12; target.lArm = -0.85; target.lFore = -0.9; target.rArm = -0.85; target.rFore = -0.9; }
+          else { target.lean = 0.48; target.crouch = 12; target.lArm = 1.42; target.lFore = 0.0; target.rArm = 1.45; target.rFore = 0.0; target.lLeg = -0.62; target.rLeg = 0.66; }
+          speed = 0.72;
+        } else if (f.state === 'heavy') {
+          const p = f.stateFrame / f.stateDuration;
+          if (p < 0.36) { target.lean = -0.38; target.crouch = -6; target.rLeg = 2.05; target.rKnee = 0.35; target.lLeg = -0.24; target.lArm = -0.5; target.rArm = -0.4; }
+          else { target.lean = 0.52; target.crouch = 16; target.rLeg = 1.12; target.rKnee = 0.08; target.lLeg = -0.62; target.lArm = -0.7; target.rArm = 0.6; }
+          speed = 0.60;
+        } else if (f.state === 'air_slash') {
+          target.lean = -0.25; target.crouch = -4; target.rLeg = 1.25; target.rKnee = 0.05; target.lLeg = -0.65; target.lKnee = 0.9;
+          target.lArm = -0.7; target.rArm = 0.45; speed = 0.65;
+        } else if (f.state === 'akaza_air') {
+          const leftPunch = Math.floor(f.stateFrame / 5) % 2 === 0;
+          target.lean = 0.30; target.crouch = 10; target.lLeg = -0.52; target.rLeg = 0.56;
+          if (leftPunch) { target.lArm = 1.50; target.lFore = 0.0; target.rArm = -0.55; target.rFore = -1.2; }
+          else { target.rArm = 1.50; target.rFore = 0.0; target.lArm = -0.55; target.lFore = -1.2; }
+          speed = 0.78;
+        } else if (f.state === 'akaza_disorder') {
+          if (f.stateFrame <= 6) {
+            target.lean = 0.16; target.crouch = 18; target.lLeg = -0.64; target.rLeg = 0.64;
+            target.lArm = 1.25; target.lFore = -0.35; target.rArm = -0.68; target.rFore = -0.95;
+          } else if (f.stateFrame <= 13) {
+            target.lean = 0.58; target.crouch = 20; target.lLeg = -0.76; target.rLeg = 0.76;
+            target.lArm = -0.8; target.rArm = -0.9;
+          } else if (f.stateFrame <= 32) {
+            const leftPunch = Math.floor((f.stateFrame - 14) / 2) % 2 === 0;
+            target.lean = 0.42; target.crouch = 12; target.lLeg = -0.58; target.rLeg = 0.62;
+            if (leftPunch) { target.lArm = 1.52; target.lFore = 0.0; target.rArm = -0.6; target.rFore = -1.2; }
+            else { target.rArm = 1.52; target.rFore = 0.0; target.lArm = -0.6; target.lFore = -1.2; }
+          }
+          speed = 0.78;
+        } else if (f.state === 'akaza_afterglow') {
+          if (f.stateFrame <= 15) {
+            target.lean = 0.55; target.crouch = 18; target.lLeg = -0.72; target.rLeg = 0.72;
+            target.lArm = 1.25; target.lFore = -0.35; target.rArm = -0.68; target.rFore = -0.95;
+          } else if (f.stateFrame <= 55) {
+            const mode = Math.floor(f.stateFrame / 3) % 3;
+            target.lean = mode === 2 ? -0.28 : 0.44; target.crouch = 8;
+            if (mode === 0) { target.lArm = 1.52; target.lFore = 0.0; target.rArm = -0.55; target.rFore = -1.2; }
+            else if (mode === 1) { target.rArm = 1.52; target.rFore = 0.0; target.lArm = -0.55; target.lFore = -1.2; }
+            else { target.rLeg = 1.45; target.rKnee = -0.1; target.lLeg = -0.3; target.lArm = -0.6; target.rArm = 0.5; }
+          } else if (f.stateFrame <= 61) {
+            target.lean = -0.30; target.crouch = 16; target.lLeg = -0.62; target.rLeg = 0.62;
+            target.lArm = -0.9; target.lFore = -0.8; target.rArm = -0.9; target.rFore = -0.8;
+          } else {
+            target.lean = 0.56; target.crouch = 14; target.lLeg = -0.68; target.rLeg = 0.72;
+            target.lArm = 1.50; target.lFore = 0.0; target.rArm = 1.52; target.rFore = 0.0;
+          }
+          speed = 0.82;
+        }
+      }
       // Gyutaro dual-sickle stance: keep his off-hand sickle forward & menacing!
       if (f.styleId === 'gyutaro' && f.state !== 'hitstun' && f.state !== 'knockdown' && f.state !== 'ko') {
         target.lArm = (f.state === 'light2' || f.state === 'heavy' || f.state === 'gyutaro_rampage') ? 1.15 : 0.62;
@@ -4114,6 +4503,67 @@
       }
     }
 
+    function drawCompassNeedle(cx, cy, radius, rot, alpha, flatRatio = 1, color = '#38bdf8', accent = '#1d4ed8', secondary = '#e0f2fe') {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      ctx.scale(1, flatRatio);
+      ctx.rotate(rot);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+
+      // Concentric outer & inner crystalline rings
+      ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, radius * 0.04);
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, radius * 0.025);
+      ctx.beginPath(); ctx.arc(0, 0, radius * 0.86, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, radius * 0.34, 0, Math.PI * 2); ctx.stroke();
+
+      // 6 major crystalline snowflake spokes with branching chevrons
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.8, radius * 0.032); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(radius * 1.06, 0); ctx.stroke();
+        ctx.strokeStyle = secondary; ctx.lineWidth = Math.max(1, radius * 0.015);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(radius * 1.02, 0); ctx.stroke();
+        // Branching chevrons
+        for (const frac of [0.48, 0.74]) {
+          const bx = radius * frac;
+          const bl = radius * (frac < 0.6 ? 0.22 : 0.16);
+          ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.4, radius * 0.024);
+          ctx.beginPath();
+          ctx.moveTo(bx - bl * 0.6, -bl * 0.75); ctx.lineTo(bx, 0); ctx.lineTo(bx - bl * 0.6, bl * 0.75);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6 alternating minor diamond spokes
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillStyle = secondary; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, radius * 0.018);
+        ctx.beginPath();
+        ctx.moveTo(radius * 0.34, 0);
+        ctx.lineTo(radius * 0.56, -radius * 0.065);
+        ctx.lineTo(radius * 0.78, 0);
+        ctx.lineTo(radius * 0.56, radius * 0.065);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Glowing center hub
+      ctx.fillStyle = secondary;
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(4, radius * 0.09), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(2, radius * 0.045), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawHanafudaEarring(ex, ey, sway, sc = 1) {
       ctx.save();
       ctx.translate(ex, ey);
@@ -4163,6 +4613,16 @@
       ctx.save();
       const stealthAlpha = (!isGhost && f.stealth > 0) ? 0.16 : alpha;
       ctx.globalAlpha = stealthAlpha;
+
+      if (!isGhost && st.id === 'akaza') {
+        const rotNow = performance.now() * 0.0018;
+        if (f.state === 'akaza_afterglow' && f.stateFrame >= 4 && f.stateFrame <= 66) {
+          const cx = f.skillData.locked ? f.skillData.originX : f.x;
+          drawCompassNeedle(cx, GROUND_Y + 2, 230, rotNow * 1.4, 0.78, 0.24, st.glow, st.accent, st.secondary);
+        } else if (f.akazaCompassTimer > 0) {
+          drawCompassNeedle(f.x, GROUND_Y + 2, 68, rotNow, 0.65, 0.25, st.glow, st.accent, st.secondary);
+        }
+      }
 
       if (!isGhost && f.state === 'water_calm') {
         const pulse = 155 + Math.sin(performance.now() * 0.015) * 10;
@@ -4234,15 +4694,32 @@
 
       if (!isGhost) {
         const activeSwing = Boolean(MOVES[f.state]) || f.state.includes('_');
-        const tipPt = (st.id === 'love' && f.whipChain && f.whipChain.length)
+        let trailBase = { x: sk.guardX, y: sk.guardY };
+        let tipPt = (st.id === 'love' && f.whipChain && f.whipChain.length)
           ? f.whipChain[f.whipChain.length - 1]
           : { x: sk.tipX, y: sk.tipY };
-        if (activeSwing) { f.bladeTrail.push({ gx: sk.guardX, gy: sk.guardY, tx: tipPt.x, ty: tipPt.y }); if (f.bladeTrail.length > 10) f.bladeTrail.shift(); }
+        if (st.id === 'akaza') {
+          if (f.state === 'light3' || f.state === 'heavy' || f.state === 'air_slash') {
+            trailBase = { x: sk.rKneeX, y: sk.rKneeY };
+            tipPt = { x: sk.rFootX, y: sk.rFootY };
+          } else if (f.state === 'light1') {
+            const ldx = sk.lHandX - sk.lElbX; const ldy = sk.lHandY - sk.lElbY;
+            const ll = Math.hypot(ldx, ldy) || 1;
+            trailBase = { x: sk.lElbX, y: sk.lElbY };
+            tipPt = { x: sk.lHandX + (ldx / ll) * 16, y: sk.lHandY + (ldy / ll) * 16 };
+          } else {
+            const rdx = sk.rHandX - sk.rElbX; const rdy = sk.rHandY - sk.rElbY;
+            const rl = Math.hypot(rdx, rdy) || 1;
+            trailBase = { x: sk.rElbX, y: sk.rElbY };
+            tipPt = { x: sk.rHandX + (rdx / rl) * 18, y: sk.rHandY + (rdy / rl) * 18 };
+          }
+        }
+        if (activeSwing) { f.bladeTrail.push({ gx: trailBase.x, gy: trailBase.y, tx: tipPt.x, ty: tipPt.y }); if (f.bladeTrail.length > 10) f.bladeTrail.shift(); }
         else if (f.bladeTrail.length > 0) f.bladeTrail.shift();
         drawElementalBladeTrail(f, st);
       }
 
-      if (!isGhost && f.scarf) {
+      if (!isGhost && f.scarf && st.id !== 'akaza') {
         ctx.strokeStyle = accCol; ctx.lineWidth = 4.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath(); ctx.moveTo(f.scarf[0].x, f.scarf[0].y);
         for (let i = 1; i < f.scarf.length; i++) ctx.lineTo(f.scarf[i].x, f.scarf[i].y);
@@ -4263,8 +4740,21 @@
       ctx.lineWidth = 6.2; ctx.beginPath(); ctx.moveTo(sk.hipX, sk.hipY); ctx.lineTo(sk.shX, sk.shY); ctx.stroke();
 
       if (!isGhost) {
-        ctx.strokeStyle = accCol; ctx.lineWidth = 5.5;
-        ctx.beginPath(); ctx.moveTo(sk.hipX - 6, sk.hipY); ctx.lineTo(sk.hipX + 6, sk.hipY); ctx.stroke();
+        if (st.id === 'akaza') {
+          // Cropped magenta-pink haori vest along upper torso + crisp white/blue waist sash
+          const vMidX = lerp(sk.hipX, sk.shX, 0.56); const vMidY = lerp(sk.hipY, sk.shY, 0.56);
+          ctx.strokeStyle = '#be185d'; ctx.lineWidth = 10.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(vMidX, vMidY); ctx.lineTo(sk.shX, sk.shY); ctx.stroke();
+          ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(vMidX - 5, vMidY); ctx.lineTo(sk.shX - 5, sk.shY); ctx.moveTo(vMidX + 5, vMidY); ctx.lineTo(sk.shX + 5, sk.shY); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6.2;
+          ctx.beginPath(); ctx.moveTo(sk.hipX - 7, sk.hipY); ctx.lineTo(sk.hipX + 7, sk.hipY); ctx.stroke();
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(sk.hipX - 7, sk.hipY + 1); ctx.lineTo(sk.hipX + 7, sk.hipY + 1); ctx.stroke();
+        } else {
+          ctx.strokeStyle = accCol; ctx.lineWidth = 5.5;
+          ctx.beginPath(); ctx.moveTo(sk.hipX - 6, sk.hipY); ctx.lineTo(sk.hipX + 6, sk.hipY); ctx.stroke();
+        }
         ctx.strokeStyle = bodyCol;
       }
 
@@ -4279,8 +4769,80 @@
       ctx.fillStyle = bodyCol; ctx.beginPath(); ctx.arc(sk.headX, sk.headY, 11.5, 0, Math.PI * 2); ctx.fill();
 
       if (!isGhost) {
-        ctx.strokeStyle = accCol; ctx.lineWidth = 3.6;
-        ctx.beginPath(); ctx.moveTo(sk.headX - 10, sk.headY - 2); ctx.lineTo(sk.headX + 10, sk.headY - 2); ctx.stroke();
+        if (st.id === 'akaza') {
+          // Dark-blue Upper Moon demon tattoo stripes across arms, legs, and torso
+          const drawBand = (ax, ay, bx, by, tPos, len = 4.2, lw = 2.6) => {
+            const dx = bx - ax; const dy = by - ay;
+            const l = Math.hypot(dx, dy) || 1;
+            const px = ax + dx * tPos; const py = ay + dy * tPos;
+            const nx = -dy / l; const ny = dx / l;
+            ctx.beginPath();
+            ctx.moveTo(px - nx * len, py - ny * len);
+            ctx.lineTo(px + nx * len, py + ny * len);
+            ctx.stroke();
+          };
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          drawBand(sk.shX, sk.shY, sk.lElbX, sk.lElbY, 0.45, 3.6);
+          drawBand(sk.lElbX, sk.lElbY, sk.lHandX, sk.lHandY, 0.35, 3.4);
+          drawBand(sk.lElbX, sk.lElbY, sk.lHandX, sk.lHandY, 0.72, 3.4);
+          drawBand(sk.shX, sk.shY, sk.rElbX, sk.rElbY, 0.45, 3.6);
+          drawBand(sk.rElbX, sk.rElbY, sk.rHandX, sk.rHandY, 0.35, 3.4);
+          drawBand(sk.rElbX, sk.rElbY, sk.rHandX, sk.rHandY, 0.72, 3.4);
+          drawBand(sk.hipX, sk.hipY, sk.lKneeX, sk.lKneeY, 0.45, 4.0);
+          drawBand(sk.lKneeX, sk.lKneeY, sk.lFootX, sk.lFootY, 0.42, 3.6);
+          drawBand(sk.hipX, sk.hipY, sk.rKneeX, sk.rKneeY, 0.45, 4.0);
+          drawBand(sk.rKneeX, sk.rKneeY, sk.rFootX, sk.rFootY, 0.42, 3.6);
+          drawBand(sk.hipX, sk.hipY, sk.shX, sk.shY, 0.32, 4.8);
+          // Cheek/jaw tattoo stripes
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(sk.headX - f.facing * 6, sk.headY + 2); ctx.lineTo(sk.headX + f.facing * 4, sk.headY + 5);
+          ctx.moveTo(sk.headX - f.facing * 7, sk.headY - 2); ctx.lineTo(sk.headX - f.facing * 1, sk.headY + 1);
+          ctx.stroke();
+
+          // Red-pink prayer bead anklets (3 dots near each ankle)
+          ctx.fillStyle = '#f43f5e';
+          for (const [fx, fy, kx, ky] of [[sk.lFootX, sk.lFootY, sk.lKneeX, sk.lKneeY], [sk.rFootX, sk.rFootY, sk.rKneeX, sk.rKneeY]]) {
+            const ax = lerp(kx, fx, 0.82); const ay = lerp(ky, fy, 0.82);
+            for (const ox of [-3.2, 0, 3.2]) {
+              ctx.beginPath(); ctx.arc(ax + ox, ay, 1.8, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          // Spiky magenta-pink hair (6 anime spikes crowning the head)
+          const hx = sk.headX; const hy = sk.headY;
+          ctx.fillStyle = '#ec4899';
+          ctx.strokeStyle = '#be185d'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(hx - f.facing * 10, hy - 3);
+          ctx.lineTo(hx - f.facing * 16, hy - 10);
+          ctx.lineTo(hx - f.facing * 9, hy - 10);
+          ctx.lineTo(hx - f.facing * 13, hy - 19);
+          ctx.lineTo(hx - f.facing * 4, hy - 14);
+          ctx.lineTo(hx - f.facing * 2, hy - 23);
+          ctx.lineTo(hx + f.facing * 3, hy - 14);
+          ctx.lineTo(hx + f.facing * 9, hy - 20);
+          ctx.lineTo(hx + f.facing * 8, hy - 12);
+          ctx.lineTo(hx + f.facing * 15, hy - 13);
+          ctx.lineTo(hx + f.facing * 10, hy - 6);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Hair highlight spike tips
+          ctx.fillStyle = '#f472b6';
+          ctx.beginPath();
+          ctx.moveTo(hx - f.facing * 4, hy - 14); ctx.lineTo(hx - f.facing * 2, hy - 21); ctx.lineTo(hx + f.facing * 2, hy - 14);
+          ctx.moveTo(hx + f.facing * 3, hy - 13); ctx.lineTo(hx + f.facing * 8, hy - 18); ctx.lineTo(hx + f.facing * 7, hy - 11);
+          ctx.closePath(); ctx.fill();
+
+          // Glowing golden-yellow demon eye with pale-blue glint
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(hx + f.facing * 6.2, hy - 1.2, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath(); ctx.arc(hx + f.facing * 7.0, hy - 1.8, 1.0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = accCol; ctx.lineWidth = 3.6;
+          ctx.beginPath(); ctx.moveTo(sk.headX - 10, sk.headY - 2); ctx.lineTo(sk.headX + 10, sk.headY - 2); ctx.stroke();
+        }
 
         // Near-side Hanafuda earring (Tanjiro / Yoriichi Sun Breathing signature!)
         if (st.id === 'sun') {
@@ -4333,6 +4895,20 @@
           drawSickle(sk.lHandX, sk.lHandY, lAng, f.facing === -1);
           // Right-hand sickle
           drawSickle(sk.rHandX, sk.rHandY, sk.sAng, f.facing === -1);
+        } else if (st.id === 'akaza') {
+          // Unarmed Destructive Death fists — pulsing icy-blue shockwave aura wraps (NO sword!)
+          const boost = (Boolean(MOVES[f.state]) || f.state.startsWith('akaza_') || f.akazaCompassTimer > 0);
+          const pulse = 1 + Math.sin(performance.now() * 0.025) * 0.16;
+          const r = (boost ? 9.5 : 6.2) * pulse;
+          for (const [fx, fy] of [[sk.lHandX, sk.lHandY], [sk.rHandX, sk.rHandY]]) {
+            ctx.save();
+            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = boost ? 14 : 7;
+            ctx.fillStyle = boost ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.30)';
+            ctx.beginPath(); ctx.arc(fx, fy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = boost ? 2.0 : 1.3;
+            ctx.beginPath(); ctx.arc(fx, fy, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
         } else {
         // Nichirin Weapon
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
@@ -4510,6 +5086,18 @@
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(20, -4, 3.5, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(28, 4); ctx.lineTo(34, 12); ctx.moveTo(22, 6); ctx.lineTo(27, 13); ctx.stroke();
+        } else if (pr.kind === 'akaza_air') {
+          ctx.scale(pr.facing, 1);
+          const sc = (pr.isFinalShot ? 1.25 : 0.95) * (0.94 + Math.sin(pr.age * 0.6) * 0.06);
+          ctx.scale(sc, sc);
+          ctx.strokeStyle = pr.accent; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(-10, 0, 22, -1.05, 1.05); ctx.stroke();
+          ctx.strokeStyle = pr.color; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(-2, 0, 17, -1.15, 1.15); ctx.stroke();
+          ctx.fillStyle = pr.secondary;
+          ctx.beginPath(); ctx.ellipse(4, 0, 12, 9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pr.secondary; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(10, 0, 11, -0.95, 0.95); ctx.stroke();
         } else if (pr.kind === 'flame_tiger') {
           ctx.scale(pr.facing, 1);
           const flick = Math.sin(pr.age * 0.8) * 4;
@@ -4636,6 +5224,11 @@
         } else if (pt.kind === 'rock') {
           ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
           ctx.fillRect(-pt.size, -pt.size, pt.size * 2, pt.size * 1.7);
+        } else if (pt.kind === 'snowflake_shard') {
+          ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+          const s = pt.size;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 1.4); ctx.lineTo(s * 0.55, 0); ctx.lineTo(0, s * 1.4); ctx.lineTo(-s * 0.55, 0); ctx.closePath(); ctx.fill();
         } else if (pt.kind === 'heart') {
           ctx.translate(pt.x, pt.y);
           const s = pt.size * 0.7;
@@ -4723,6 +5316,18 @@
           ctx.strokeStyle = s.color; ctx.lineWidth = 9.5 * a; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(s.x - len, s.y - len * 0.8); ctx.lineTo(s.x + len, s.y + len * 0.8); ctx.moveTo(s.x + len, s.y - len * 0.8); ctx.lineTo(s.x - len, s.y + len * 0.8); ctx.stroke();
           ctx.strokeStyle = s.secondary || '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.stroke();
+        } else if (s.kind === 'compass_burst') {
+          drawCompassNeedle(s.x, s.y, s.r, s.rot, a, s.flat ? 0.25 : 1.0, s.color, s.accent, s.secondary);
+        } else if (s.kind === 'shockwave_cone') {
+          ctx.translate(s.x, s.y); ctx.scale(s.dir * s.scale, s.scale);
+          const exp = 1 + (1 - a) * 0.65;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 6 * a;
+          ctx.beginPath(); ctx.arc(-6, 0, 26 * exp, -0.95, 0.95); ctx.stroke();
+          ctx.strokeStyle = s.color; ctx.lineWidth = 4.5 * a;
+          ctx.beginPath(); ctx.arc(4, 0, 20 * exp, -1.0, 1.0); ctx.stroke();
+          ctx.strokeStyle = s.secondary; ctx.lineWidth = 2.6 * a;
+          ctx.beginPath(); ctx.arc(14, 0, 13 * exp, -1.05, 1.05); ctx.stroke();
         } else if (s.kind === 'flame_arc') {
           ctx.lineCap = 'round';
           ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 24 * a;
@@ -4897,6 +5502,7 @@
         if (f.shockTimer > 0) badges.push({ txt: 'SHOCKED', col: '#fde047' });
         if (f.charmTimer > 0) badges.push({ txt: 'CHARMED -25%', col: '#f472b6' });
         if (hasSunMark(f)) badges.push({ txt: 'SUN MARK +20%', col: '#f59e0b' });
+        if (f.akazaCompassTimer > 0) badges.push({ txt: 'COMPASS +18%', col: '#38bdf8' });
         if (badges.length > 0) {
           ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace';
           let bx = isLeft ? x + 2 : x + barW - 2;
@@ -5196,14 +5802,14 @@
 
     document.getElementById('p1-style').addEventListener('change', (e) => {
       p1StyleId = e.target.value; e.currentTarget.blur();
-      p1.styleId = p1StyleId; p1.name = BREATHING_STYLES[p1StyleId].short; p1.sunMarkTimer = p1StyleId === 'sun' ? 240 : 0; snapScarf(p1);
+      p1.styleId = p1StyleId; p1.name = BREATHING_STYLES[p1StyleId].short; p1.sunMarkTimer = p1StyleId === 'sun' ? 240 : 0; p1.akazaCompassTimer = 0; p1.regenCooldown = 0; snapScarf(p1);
       refreshStyleUI(); refreshKeybindUI();
       if (gameMode !== 'train') startNewMatch();
     });
 
     document.getElementById('p2-style').addEventListener('change', (e) => {
       p2StyleId = e.target.value; e.currentTarget.blur();
-      p2.styleId = p2StyleId; p2.name = BREATHING_STYLES[p2StyleId].short; p2.sunMarkTimer = p2StyleId === 'sun' ? 240 : 0; snapScarf(p2);
+      p2.styleId = p2StyleId; p2.name = BREATHING_STYLES[p2StyleId].short; p2.sunMarkTimer = p2StyleId === 'sun' ? 240 : 0; p2.akazaCompassTimer = 0; p2.regenCooldown = 0; snapScarf(p2);
       refreshStyleUI(); refreshKeybindUI();
       if (gameMode !== 'train') startNewMatch();
     });
